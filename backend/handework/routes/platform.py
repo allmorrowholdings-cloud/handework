@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import date, datetime, time, timezone
 from decimal import Decimal
 from flask import Blueprint, current_app, jsonify, request
 from flask_jwt_extended import decode_token, get_jwt_identity, jwt_required, verify_jwt_in_request
@@ -85,6 +85,31 @@ def transactions():
     account_ids = [row.id for row in WalletAccount.query.filter_by(user_id=current_user().id).all()]
     rows = LedgerEntry.query.filter(LedgerEntry.account_id.in_(account_ids)).order_by(LedgerEntry.created_at.desc()).limit(200).all() if account_ids else []
     return jsonify({"items": [{"id": row.id, "reference": row.external_reference, "event": row.event_type, "direction": row.direction, "bucket": row.bucket, "amount": float(row.amount), "currency": row.currency, "created_at": row.created_at.isoformat()} for row in rows]})
+
+
+@bp.get("/wallet/statement")
+@role_required(Role.CUSTOMER, Role.ARTISAN, Role.ADMIN)
+def wallet_statement():
+    """Read-only, account-scoped ledger statement, with exact decimal amounts."""
+    try:
+        start = date.fromisoformat(request.args.get("start", ""))
+        end = date.fromisoformat(request.args.get("end", ""))
+        if not 1 <= (end - start).days <= 366:
+            raise ValueError()
+        offset = int(request.args.get("offset", "0"))
+        if not 0 <= offset <= 1000000:
+            raise ValueError()
+    except (ValueError, OverflowError):
+        return jsonify(message="Choose a valid date range of 1 to 366 days and offset."), 422
+    query = (LedgerEntry.query.join(WalletAccount, WalletAccount.id == LedgerEntry.account_id)
+             .filter(WalletAccount.user_id == current_user().id,
+                     LedgerEntry.created_at >= datetime.combine(start, time.min, tzinfo=timezone.utc),
+                     LedgerEntry.created_at < datetime.combine(end, time.min, tzinfo=timezone.utc)))
+    rows = query.order_by(LedgerEntry.created_at.desc(), LedgerEntry.id.desc()).offset(offset).limit(101).all()
+    return jsonify(items=[{"id": row.id, "event": row.event_type, "direction": row.direction,
+                           "bucket": row.bucket, "amount": format(row.amount, ".2f"), "currency": row.currency,
+                           "created_at": row.created_at.isoformat(), "booking_id": row.booking_id}
+                          for row in rows[:100]], next_offset=offset + 100 if len(rows) > 100 else None)
 
 
 @bp.route("/notifications", methods=["GET", "PATCH"])

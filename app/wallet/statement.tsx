@@ -1,0 +1,16 @@
+"use client";
+import {useEffect,useState} from "react";
+import {api} from "../../lib/api";
+type Entry={id:string;event:string;direction:string;bucket:string;amount:string;currency:string;created_at:string;booking_id:string|null};
+type Statement={items:Entry[];next_offset:number|null};
+function day(offset:number){const d=new Date();d.setUTCDate(d.getUTCDate()+offset);return d.toISOString().slice(0,10);}
+function csvCell(value:string){return '"'+(/^[\s]*[=+@-]/.test(value)?"'"+value:value).replaceAll('"','""')+'"';}
+export function WalletStatement(){
+ const[start,setStart]=useState(day(-30)),[end,setEnd]=useState(day(1)),[offset,setOffset]=useState(0),[retry,setRetry]=useState(0);
+ const key=`${start}:${end}:${offset}:${retry}`;
+ const[result,setResult]=useState<{key:string;data?:Statement;error?:string}|null>(null);
+ useEffect(()=>{let active=true;api<Statement>(`/v1/wallet/statement?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}&offset=${offset}`).then(data=>{if(active)setResult({key,data});}).catch(()=>{if(active)setResult({key,error:"Statement unavailable. Check the dates and try again."});});return()=>{active=false;};},[start,end,offset,key]);
+ const current=result?.key===key?result:null;
+ function download(){if(!current?.data)return;const lines=[["Date (UTC)","Event","Direction","Bucket","Currency","Amount","Booking ID"],...current.data.items.map(row=>[row.created_at,row.event,row.direction,row.bucket,row.currency,row.amount,row.booking_id??""])];const url=URL.createObjectURL(new Blob([lines.map(line=>line.map(csvCell).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}));const link=document.createElement("a");link.href=url;link.download=`handework-ledger-${start}-${end}-page-${offset/100+1}.csv`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+ return <section className="app-card full-card"><h2>Transaction statement</h2><p>Wallet movements, not a tax invoice or proof of settlement. Dates are in Ghana time; the end date is excluded.</p><div style={{display:"flex",gap:12,flexWrap:"wrap"}}><label>From <input type="date" value={start} onChange={e=>{setStart(e.target.value);setOffset(0);}}/></label><label>Until <input type="date" value={end} onChange={e=>{setEnd(e.target.value);setOffset(0);}}/></label></div>{!current?<p role="status">Loading statement…</p>:current.error?<><p role="alert">{current.error}</p><button type="button" onClick={()=>setRetry(n=>n+1)}>Retry</button></>:current.data&&<><p>Page {offset/100+1} · {current.data.items.length} movements</p><button type="button" disabled={!current.data.items.length} onClick={download}>Download this page (CSV)</button><div className="record-list">{current.data.items.map(row=><div className="record-row" key={row.id}><div><b>{row.event.replaceAll("_"," ")}</b><span>{row.created_at.slice(0,10)} · {row.bucket}</span></div><strong>{row.direction==="debit"?"−":"+"} {row.currency} {row.amount}</strong></div>)}</div>{!current.data.items.length&&<p>No recorded movements for this period.</p>}<div style={{display:"flex",gap:12}}><button type="button" disabled={!offset} onClick={()=>setOffset(n=>Math.max(0,n-100))}>Previous</button><button type="button" disabled={current.data.next_offset===null} onClick={()=>setOffset(offset+100)}>Next</button></div></>}</section>;
+}
