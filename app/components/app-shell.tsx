@@ -8,8 +8,8 @@ import { Logo } from "./header";
 import { ThemeToggle } from "./theme-toggle";
 import {useInstalledApp} from "./installed-app-mode";
 
-const customerLinks = [["/dashboard","Overview"],["/bookings","Bookings"],["/messages","Messages"],["/wallet","Wallet & payments"],["/notifications","Notifications"],["/referrals","Referrals"],["/disputes","Support & disputes"]];
-const artisanLinks = [["/artisan/dashboard","Workboard"],["/artisan/workproof","WorkProof™"],["/artisan/jobs","Jobs"],["/artisan/messages","Messages"],["/artisan/availability","Availability"],["/artisan/portfolio","Portfolio"],["/artisan/earnings","Earnings"],["/artisan/verification","Verification"],["/artisan/pro","handEwork Pro"],["/shop","Artisan shop"],["/artisan/training","Training opportunities"]];
+const customerLinks = [["/dashboard","Overview"],["/bookings","Bookings"],["/calendar","Appointments"],["/messages","Messages"],["/wallet","Wallet & payments"],["/notifications","Notifications"],["/referrals","Referrals"],["/disputes","Support & disputes"]];
+const artisanLinks = [["/artisan/dashboard","Workboard"],["/artisan/workproof","WorkProof™"],["/artisan/jobs","Jobs"],["/calendar","Appointments"],["/artisan/messages","Messages"],["/artisan/availability","Availability"],["/artisan/portfolio","Portfolio"],["/artisan/earnings","Earnings"],["/artisan/verification","Verification"],["/artisan/pro","handEwork Pro"],["/shop","Artisan shop"],["/artisan/training","Training opportunities"]];
 
 export function AppShell({ children, role = "customer", title, note, action }: { children: React.ReactNode; role?: "customer" | "artisan" | "admin"; title: string; note?: string; action?: React.ReactNode }) {
   const path = usePathname(); const router = useRouter(); const installed=useInstalledApp();

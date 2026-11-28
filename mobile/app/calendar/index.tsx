@@ -1,0 +1,16 @@
+import React,{useCallback,useState} from "react";
+import {Pressable,RefreshControl,ScrollView,StyleSheet,Text,View} from "react-native";
+import {router,Stack,useFocusEffect} from "expo-router";
+import {api} from "../../src/api/client";
+import {Button,Loading} from "../../src/components/ui";
+import {colors,space} from "../../src/theme";
+type Booking={id:string;service:string;reference:string;status:string;scheduled_start:string;scheduled_end:string|null;delivery_mode?:string};
+type Result={items:Booking[];truncated:boolean};
+function day(offset:number){const d=new Date();d.setUTCDate(d.getUTCDate()+offset);return d.toISOString().slice(0,10);}
+function clock(value:string){return new Date(/(?:Z|[+-]\d\d:\d\d)$/.test(value)?value:value+"Z").toLocaleString("en-GH",{timeZone:"Africa/Accra",weekday:"short",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});}
+export default function Calendar(){const[offset,setOffset]=useState(0),[retry,setRetry]=useState(0),[result,setResult]=useState<{key:string;data?:Result;error?:string}|null>(null);const start=day(offset),end=day(offset+7),key=`${start}:${end}:${retry}`;
+ useFocusEffect(useCallback(()=>{let active=true;api<Result>(`/v1/bookings/calendar?start=${start}&end=${end}`).then(data=>{if(active)setResult({key,data});}).catch(()=>{if(active)setResult({key,error:"Appointments could not be loaded."});});return()=>{active=false;};},[key,start,end]));
+ const current=result?.key===key?result:null;
+ return <ScrollView style={s.page} contentContainerStyle={s.content} refreshControl={<RefreshControl refreshing={!current} onRefresh={()=>setRetry(n=>n+1)}/>}><Stack.Screen options={{title:"Appointments"}}/><Text style={s.heading}>Weekly agenda</Text><Text style={s.text}>{start} – {day(offset+6)} · Ghana time</Text><View style={s.controls}><Button label="Previous" onPress={()=>setOffset(n=>n-7)}/><Button label="Today" onPress={()=>setOffset(0)}/><Button label="Next" onPress={()=>setOffset(n=>n+7)}/></View>{!current?<Loading/>:current.error?<><Text style={s.text}>{current.error}</Text><Button label="Retry" onPress={()=>setRetry(n=>n+1)}/></>:<><Text style={s.text}>Requested and quoted jobs are not confirmed reservations.</Text>{current.data?.truncated&&<Text style={s.text}>Only the first 500 appointments are shown.</Text>}{!current.data?.items.length?<Text style={s.text}>No scheduled appointments in this period.</Text>:current.data.items.map(item=><Pressable key={item.id} accessibilityRole="button" onPress={()=>router.push(`/booking/${item.id}`)} style={s.card}><Text style={s.heading}>{item.service}</Text><Text style={s.text}>{clock(item.scheduled_start)}{item.scheduled_end?` – ${clock(item.scheduled_end)}`:" · End time not set"}</Text><Text style={s.text}>{item.reference} · {item.status.replaceAll("_"," ")} · {item.delivery_mode==="remote"?"Remote":"On-site"}</Text></Pressable>)}</>}</ScrollView>;
+}
+const s=StyleSheet.create({page:{flex:1,backgroundColor:colors.paper},content:{padding:space.lg,gap:14,paddingBottom:40},heading:{fontSize:18,fontWeight:"600",color:colors.ink},text:{fontSize:14,color:colors.ink},controls:{flexDirection:"row",flexWrap:"wrap",gap:8},card:{padding:14,gap:7,borderWidth:1,borderColor:colors.line}});

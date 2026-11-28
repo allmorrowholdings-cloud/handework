@@ -48,6 +48,31 @@ def booking_for_user(booking_id, user):
     return booking
 
 
+@bp.get("/bookings/calendar")
+@role_required(Role.CUSTOMER, Role.ARTISAN)
+def booking_calendar():
+    try:
+        start = date.fromisoformat(request.args.get("start", ""))
+        end = date.fromisoformat(request.args.get("end", ""))
+        if not 0 < (end - start).days <= 31:
+            raise ValueError
+    except ValueError:
+        return jsonify(message="Choose a valid date range of 1 to 31 days."), 422
+    user = current_user()
+    query = Booking.query
+    if user.role == Role.CUSTOMER:
+        query = query.filter_by(customer_id=user.id)
+    else:
+        profile = ArtisanProfile.query.filter_by(user_id=user.id).first_or_404()
+        query = query.filter_by(artisan_id=profile.id)
+    start_at = datetime.combine(start, time.min, tzinfo=timezone.utc)
+    end_at = datetime.combine(end, time.min, tzinfo=timezone.utc)
+    rows = query.filter(Booking.scheduled_start < end_at, db.or_(
+        Booking.scheduled_start >= start_at, Booking.scheduled_end > start_at
+    )).order_by(Booking.scheduled_start, Booking.id).limit(501).all()
+    return jsonify(items=[row.public() for row in rows[:500]], truncated=len(rows) > 500, role=user.role.value)
+
+
 @bp.route("/bookings", methods=["GET", "POST"])
 @role_required(Role.CUSTOMER, Role.ARTISAN, Role.ADMIN)
 def bookings():
