@@ -47,7 +47,7 @@ def test_architecture_search_uses_declared_discipline(client, artisan):
     assert client.patch('/v1/artisans/me', json={'trade':'Architect', 'secondary_services':''}, headers=headers).status_code == 200
     for service in ('Architect', 'Architectural design'):
         result = client.get(url, query_string={'service':service, 'coordinates':'5.56,-0.18'}).json['items']
-        assert profile_id in [r['id'] for r in result]
+        assert profile_id not in [r['id'] for r in result]  # Specialist evidence is now required.
     assert client.get(url, query_string={'service':'Software architecture'}).json['items'] == []
     assert client.patch('/v1/artisans/me', json={'trade':'Software architect', 'secondary_services':''}, headers=headers).status_code == 200
     assert client.get(url, query_string={'service':'Architect'}).json['items'] == []

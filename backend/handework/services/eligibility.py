@@ -3,6 +3,7 @@ from datetime import time, timedelta
 from ..models import Availability, Booking, BookingStatus
 from .distance import haversine_km
 from .service_catalogue import specific_service, capability_matches
+from .specialist_credentials import credential_blocker
 
 
 def readiness(profile):
@@ -59,6 +60,9 @@ def booking_blocker(profile, service, coordinates=None, scheduled=None, require_
     specific = specific_service(service)
     if specific and not capability_matches(specific, profile.trade, profile.secondary_services):
         return "This professional has not listed the requested service."
+    credential_issue = credential_blocker(profile, service)
+    if credential_issue:
+        return credential_issue
     if coordinates is not None:
         if profile.latitude is None or profile.longitude is None:
             return "This professional has not configured a service location."

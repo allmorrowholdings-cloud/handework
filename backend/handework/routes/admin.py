@@ -6,6 +6,7 @@ from ..extensions import db
 from ..models import (ArtisanProfile, AuditLog, Booking, BookingStatus, Dispute, FileAsset, Payment, PaymentStatus, RiskEvent, Role, SupportTicket, Verification, WorkProofEvidence)
 from ..security import current_user, role_required
 from ..services.storage import private_download_url
+from ..services.specialist_credentials import SERVICES, valid_expiry
 from ..services.notifications import dispatch_notifications, queue_notifications
 
 bp = Blueprint("admin", __name__)
@@ -74,7 +75,7 @@ def update_support(ticket_id):
 @bp.get("/admin/verifications")
 @role_required(Role.ADMIN)
 def verification_queue():
-    status=request.args.get("status","pending");rows=Verification.query.filter_by(status=status).order_by(Verification.created_at).limit(200).all();return jsonify({"items":[{"id":x.id,"artisan_id":x.artisan_id,"kind":x.kind,"file_url":private_download_url(x.file_url),"payout_name":x.provider_reference if x.kind=="payout_name" else None,"status":x.status,"created_at":x.created_at.isoformat()} for x in rows]})
+    status=request.args.get("status","pending");rows=Verification.query.filter_by(status=status).order_by(Verification.created_at).limit(200).all();return jsonify({"items":[{"id":x.id,"artisan_id":x.artisan_id,"kind":x.kind,"service_name":SERVICES[x.kind]["name"] if x.kind in SERVICES else None,"expires_on":x.provider_reference if x.kind in SERVICES else None,"file_url":private_download_url(x.file_url),"payout_name":x.provider_reference if x.kind=="payout_name" else None,"status":x.status,"created_at":x.created_at.isoformat()} for x in rows]})
 
 
 @bp.post("/admin/verifications/<verification_id>/decision")
@@ -83,20 +84,33 @@ def verification_decision(verification_id):
     admin=current_user();row=Verification.query.filter_by(id=verification_id).with_for_update().first_or_404();data=request.get_json(silent=True) or {};decision=str(data.get("decision") or "")
     if decision not in ("approved","rejected","replacement_required"):return jsonify({"message":"Invalid decision"}),422
     reason = str(data.get("reason") or "")[:500]
-    if row.status == decision and row.decision_reason == reason:
+    specialist = row.kind in SERVICES
+    expiry = str(data.get("expires_on") or "") if specialist else None
+    if specialist and not reason.strip():
+        return jsonify(message="A review reason is required."),422
+    if specialist and decision == "approved":
+        asset = db.session.get(FileAsset, row.file_asset_id) if row.file_asset_id else None
+        if not asset or asset.deleted_at is not None or not asset.is_private:
+            return jsonify(message="A private qualification document is required."),422
+        if not valid_expiry(expiry):
+            return jsonify(message="Enter a valid credential expiry or next review date."),422
+    if row.status == decision and row.decision_reason == reason and (not specialist or row.provider_reference == (expiry if decision == "approved" else None)):
         profile = db.session.get(ArtisanProfile, row.artisan_id)
         return jsonify(status=row.status, profile_status=profile.verification_status)
-    before={"status":row.status};row.status,row.reviewer_id,row.decision_reason,row.decided_at=decision,admin.id,str(data.get("reason") or "")[:500],datetime.now(timezone.utc)
+    before={"status":row.status,"expires_on":row.provider_reference if specialist else None};row.status,row.reviewer_id,row.decision_reason,row.decided_at=decision,admin.id,str(data.get("reason") or "")[:500],datetime.now(timezone.utc)
+    if specialist:
+        row.provider_reference = expiry if decision == "approved" else None
     profile = ArtisanProfile.query.filter_by(id=row.artisan_id).with_for_update().one()
     required = {"government_id", "live_selfie", "trade_proof", "payout_name"}
     statuses = {item.kind: item.status for item in Verification.query.filter_by(artisan_id=profile.id)}
-    if all(statuses.get(kind) == "approved" for kind in required):
-        profile.verification_status = "approved"
-    elif any(statuses.get(kind) == "rejected" for kind in required):
-        profile.verification_status = "rejected"
-    else:
-        profile.verification_status = "pending"
-    db.session.add(AuditLog(actor_id=admin.id,action="verification.decision",entity_type="verification",entity_id=row.id,before=before,after={"status":decision,"reason":row.decision_reason}));notification_ids=queue_notifications(profile.user,"Verification updated",f"{row.kind.replace('_',' ')} is {decision.replace('_',' ')}.",{"verification_id":row.id},urgent=decision in ("rejected","replacement_required"));db.session.commit();dispatch_notifications(notification_ids);return jsonify({"status":row.status,"profile_status":profile.verification_status})
+    if not specialist:
+        if all(statuses.get(kind) == "approved" for kind in required):
+            profile.verification_status = "approved"
+        elif any(statuses.get(kind) == "rejected" for kind in required):
+            profile.verification_status = "rejected"
+        else:
+            profile.verification_status = "pending"
+    db.session.add(AuditLog(actor_id=admin.id,action="verification.decision",entity_type="verification",entity_id=row.id,before=before,after={"status":decision,"reason":row.decision_reason,"expires_on":row.provider_reference if specialist else None}));notification_ids=queue_notifications(profile.user,"Verification updated",f"{SERVICES[row.kind]['name'] if specialist else row.kind.replace('_',' ')} is {decision.replace('_',' ')}.",{"verification_id":row.id},urgent=decision in ("rejected","replacement_required"));db.session.commit();dispatch_notifications(notification_ids);return jsonify({"status":row.status,"profile_status":profile.verification_status})
 
 
 @bp.get("/admin/disputes")

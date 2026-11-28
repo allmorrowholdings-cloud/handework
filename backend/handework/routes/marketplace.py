@@ -12,6 +12,7 @@ from ..services.maps import geocode, places, point, LocationUnavailable
 from ..services.matching import matching_score
 from ..services.eligibility import readiness, parse_start, duration_minutes, estimated_end
 from ..services.service_catalogue import CATALOGUE, specific_service, capability_matches
+from ..services.specialist_credentials import SERVICES, requirements, effective_status, credential_blocker
 from ..services.storage import private_download_url, upload_file, metadata_for, delete_object
 from ..services.workproof import public_workproof
 
@@ -108,6 +109,8 @@ def ranked_artisans(service,coordinates,distance_limit,location=None,weekday=Non
         query = query.filter(ArtisanProfile.id.in_(slots))
     for profile in query.yield_per(200):
         if specific and not capability_matches(specific, profile.trade, profile.secondary_services):
+            continue
+        if credential_blocker(profile, service):
             continue
         if coordinates and profile.latitude is not None and profile.longitude is not None:
             distance = haversine_km(coordinates[0], coordinates[1], profile.latitude, profile.longitude)
@@ -248,12 +251,12 @@ def portfolio():
 @role_required(Role.ARTISAN)
 def verifications():
     profile = ArtisanProfile.query.filter_by(user_id=current_user().id).first_or_404()
-    allowed = {"government_id", "live_selfie", "trade_proof", "payout_name"}
+    allowed = {"government_id", "live_selfie", "trade_proof", "payout_name"} | {item["kind"] for item in requirements(profile)}
     if request.method == "POST":
         kind = str(request.form.get("kind") or "")
         if kind not in allowed: return jsonify({"message": "Unsupported verification type"}), 422
         row = Verification.query.filter_by(artisan_id=profile.id, kind=kind).first()
-        if row and row.status == "approved": return jsonify({"message": "Approved verification cannot be replaced without an admin request"}), 409
+        if row and effective_status(row) == "approved": return jsonify({"message": "Approved verification cannot be replaced without an admin request"}), 409
         if not row: row = Verification(artisan_id=profile.id, kind=kind)
         stored = None
         old_asset = None
@@ -264,7 +267,7 @@ def verifications():
             row.provider_reference = value[:120]
         else:
             try:
-                stored = upload_file(request.files.get("file"), current_user().id, kind)
+                stored = upload_file(request.files.get("file"), current_user().id, "verification" if kind in SERVICES else kind)
             except ValueError as error:
                 return jsonify(message=str(error)), 422
             except RuntimeError as error:
@@ -272,13 +275,15 @@ def verifications():
         try:
             if stored:
                 old_asset = db.session.get(FileAsset, row.file_asset_id) if row.file_asset_id else None
-                asset = FileAsset(owner_id=current_user().id, purpose=kind,
+                asset = FileAsset(owner_id=current_user().id, purpose="verification" if kind in SERVICES else kind,
                                   replaces_asset_id=row.file_asset_id, **metadata_for(stored))
                 db.session.add(asset)
                 db.session.flush()
                 row.file_url, row.file_asset_id = asset.url, asset.id
                 if old_asset:
                     old_asset.deleted_at = datetime.now(timezone.utc)
+            if kind in SERVICES:
+                row.provider_reference = None
             row.status, row.decision_reason, row.decided_at, row.reviewer_id = "pending", None, None, None
             db.session.add(row)
             queue_email(profile.user, "Verification submitted", f"Your {kind.replace('_', ' ')} verification is pending review.")
@@ -294,7 +299,7 @@ def verifications():
             except Exception: current_app.logger.exception("Replaced verification object cleanup failed")
         return jsonify({"id": row.id, "kind": row.kind, "status": row.status}), 201
     rows = Verification.query.filter_by(artisan_id=profile.id).all()
-    return jsonify({"profile_status": profile.verification_status, "items": [{"id": row.id, "kind": row.kind, "status": row.status, "decision_reason": row.decision_reason, "updated_at": row.updated_at.isoformat()} for row in rows]})
+    return jsonify({"profile_status": profile.verification_status, "specialist_requirements": requirements(profile), "items": [{"id": row.id, "kind": row.kind, "status": effective_status(row), "expires_on": row.provider_reference if row.kind in SERVICES else None, "decision_reason": row.decision_reason, "updated_at": row.updated_at.isoformat()} for row in rows]})
 
 @bp.get("/locations/search")
 @bp.get("/locations/reverse")
