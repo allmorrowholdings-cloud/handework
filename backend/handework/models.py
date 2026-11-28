@@ -106,6 +106,7 @@ class ArtisanProfile(UUIDMixin, TimestampMixin, db.Model):
     verification_status = db.Column(db.String(24), nullable=False, default="draft", index=True)
     available = db.Column(db.Boolean, nullable=False, default=False, index=True)
     instant_booking = db.Column(db.Boolean, nullable=False, default=False)
+    remote_enabled = db.Column(db.Boolean, nullable=False, default=False, server_default="0")
     rating_average = db.Column(db.Numeric(3, 2))
     review_count = db.Column(db.Integer, nullable=False, default=0)
     completion_rate = db.Column(db.Numeric(5, 2), nullable=False, default=Decimal("0"))
@@ -113,7 +114,7 @@ class ArtisanProfile(UUIDMixin, TimestampMixin, db.Model):
     user = db.relationship("User", lazy="joined")
 
     def search_card(self, distance_km):
-        return {"id": self.id, "display_name": self.display_name, "trade": self.trade, "rating": float(self.rating_average) if self.rating_average is not None else None, "review_count": self.review_count, "distance_km": round(distance_km, 1) if distance_km is not None else None, "starting_price": float(self.starting_price) if self.starting_price is not None else None, "currency": self.currency, "verified": self.verification_status == "approved", "instant_booking": self.instant_booking, "avatar_url": self.avatar_url, "latitude": round(float(self.latitude), 3) if self.latitude is not None else None, "longitude": round(float(self.longitude), 3) if self.longitude is not None else None}
+        return {"id": self.id, "display_name": self.display_name, "trade": self.trade, "rating": float(self.rating_average) if self.rating_average is not None else None, "review_count": self.review_count, "distance_km": round(distance_km, 1) if distance_km is not None else None, "starting_price": float(self.starting_price) if self.starting_price is not None else None, "currency": self.currency, "verified": self.verification_status == "approved", "instant_booking": self.instant_booking, "remote_enabled": self.remote_enabled, "avatar_url": self.avatar_url, "latitude": round(float(self.latitude), 3) if self.latitude is not None else None, "longitude": round(float(self.longitude), 3) if self.longitude is not None else None}
 
 
 class PortfolioItem(UUIDMixin, TimestampMixin, db.Model):
@@ -151,6 +152,7 @@ class Booking(UUIDMixin, TimestampMixin, db.Model):
     city = db.Column(db.String(100), nullable=False, index=True)
     latitude = db.Column(db.Numeric(10, 7))
     longitude = db.Column(db.Numeric(10, 7))
+    delivery_mode = db.Column(db.String(12), nullable=False, default="onsite", server_default="onsite")
     scheduled_start = db.Column(db.DateTime(timezone=True))
     scheduled_end = db.Column(db.DateTime(timezone=True))
     budget_type = db.Column(db.String(20), nullable=False, default="quote")
@@ -165,7 +167,7 @@ class Booking(UUIDMixin, TimestampMixin, db.Model):
     artisan = db.relationship("ArtisanProfile", foreign_keys=[artisan_id], lazy="joined")
 
     def public(self):
-        return {"id": self.id, "reference": self.reference, "service": self.service, "description": self.description, "area": self.area, "city": self.city, "scheduled_start": self.scheduled_start.isoformat() if self.scheduled_start else None, "scheduled_end": self.scheduled_end.isoformat() if self.scheduled_end else None, "budget_type": self.budget_type, "budget_amount": float(self.budget_amount) if self.budget_amount is not None else None, "agreed_amount": float(self.agreed_amount) if self.agreed_amount is not None else None, "currency": self.currency, "status": self.status.value, "artisan": {"id": self.artisan.id, "display_name": self.artisan.display_name, "trade": self.artisan.trade} if self.artisan else None, "created_at": self.created_at.isoformat()}
+        return {"id": self.id, "reference": self.reference, "service": self.service, "description": self.description, "delivery_mode": self.delivery_mode, "area": self.area, "city": self.city, "scheduled_start": self.scheduled_start.isoformat() if self.scheduled_start else None, "scheduled_end": self.scheduled_end.isoformat() if self.scheduled_end else None, "budget_type": self.budget_type, "budget_amount": float(self.budget_amount) if self.budget_amount is not None else None, "agreed_amount": float(self.agreed_amount) if self.agreed_amount is not None else None, "currency": self.currency, "status": self.status.value, "artisan": {"id": self.artisan.id, "display_name": self.artisan.display_name, "trade": self.artisan.trade} if self.artisan else None, "created_at": self.created_at.isoformat()}
 
 
 class BookingStatusEvent(UUIDMixin, db.Model):

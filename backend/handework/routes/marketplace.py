@@ -55,9 +55,15 @@ def search_terms(service):
 
 @bp.get("/artisans/search")
 def search_artisans():
+    from ..services.remote_delivery import remote_service
+    mode = request.args.get("delivery_mode", "onsite")
+    if mode not in ("onsite", "remote"):
+        return jsonify(message="Invalid delivery mode"), 422
     service = str(request.args.get("service") or "").strip()
-    coordinates = parse_coordinates(request.args.get("coordinates", ""))
-    if not coordinates and request.args.get("location"):
+    if mode == "remote" and not remote_service(service):
+        return jsonify(message="This service is not enabled for remote delivery"), 422
+    coordinates = None if mode == "remote" else parse_coordinates(request.args.get("coordinates", ""))
+    if mode != "remote" and not coordinates and request.args.get("location"):
         coordinates = geocode(request.args["location"])
     try:
         requested_distance = float(request.args.get("distance_km", 25))
@@ -66,7 +72,7 @@ def search_artisans():
     if not isfinite(requested_distance):
         return jsonify({"message": "Distance must be a finite number"}), 422
     distance_limit = min(max(requested_distance, 1), 100)
-    if request.args.get("coordinates") and not coordinates:
+    if mode != "remote" and request.args.get("coordinates") and not coordinates:
         return jsonify(message="Invalid search coordinates"),422
     try:
         day = date.fromisoformat(request.args["date"]) if request.args.get("date") else None
@@ -80,12 +86,20 @@ def search_artisans():
         end = estimated_end(datetime.combine(day, start) if day and start else None, duration_minutes(request.args.get("duration_minutes")))
     except ValueError as error:
         return jsonify(message=str(error)),422
-    rows = ranked_artisans(service,coordinates,distance_limit,request.args.get("location"),weekday,start,end.time() if end else None)
+    rows = ranked_artisans(service,coordinates,distance_limit,request.args.get("location"),weekday,start,end.time() if end else None, delivery_mode=mode)
     return jsonify({"items": rows[:50], "meta": {"service": service, "coordinates_used": bool(coordinates), "distance_km": distance_limit}})
 
 
-def ranked_artisans(service,coordinates,distance_limit,location=None,weekday=None,start=None,end=None):
-    query = ArtisanProfile.query.filter_by(verification_status="approved", available=True).filter(ArtisanProfile.user.has(User.status == "active"), ArtisanProfile.radius_km > 0)
+def ranked_artisans(service,coordinates,distance_limit,location=None,weekday=None,start=None,end=None,delivery_mode="onsite"):
+    from ..services.remote_delivery import remote_capable, remote_service
+    if delivery_mode == "remote":
+        if not remote_service(service): return []
+        coordinates, location = None, None
+    query = ArtisanProfile.query.filter_by(verification_status="approved", available=True).filter(ArtisanProfile.user.has(User.status == "active"))
+    if delivery_mode == "remote":
+        query = query.filter(ArtisanProfile.remote_enabled.is_(True))
+    else:
+        query = query.filter(ArtisanProfile.radius_km > 0)
     specific = specific_service(service)
     if service and not specific:
         query = query.filter(db.or_(*(
@@ -109,6 +123,8 @@ def ranked_artisans(service,coordinates,distance_limit,location=None,weekday=Non
         query = query.filter(ArtisanProfile.id.in_(slots))
     for profile in query.yield_per(200):
         if specific and not capability_matches(specific, profile.trade, profile.secondary_services):
+            continue
+        if delivery_mode == "remote" and not remote_capable(profile, service):
             continue
         if credential_blocker(profile, service):
             continue
@@ -159,6 +175,10 @@ def my_artisan_profile():
             except ValueError:
                 return jsonify(message="Invalid service location"),422
         if "starting_price" in data: profile.starting_price = data["starting_price"]
+        if "remote_enabled" in data:
+            if not isinstance(data["remote_enabled"], bool):
+                return jsonify(message="Remote delivery preference must be true or false"), 422
+            profile.remote_enabled = data["remote_enabled"]
         if "instant_booking" in data: profile.instant_booking = bool(data["instant_booking"])
         db.session.commit()
     return jsonify({"artisan": {**profile.search_card(None), "avatar_url":private_download_url(profile.avatar_url,300) if profile.avatar_url else None, "bio": profile.bio, "secondary_services": profile.secondary_services or "", "city": profile.city, "area": profile.area, "languages": profile.languages, "radius_km": profile.radius_km, "latitude":float(profile.latitude) if profile.latitude is not None else None,"longitude":float(profile.longitude) if profile.longitude is not None else None,"verification_status": profile.verification_status, "available": profile.available, "readiness": readiness(profile)}})

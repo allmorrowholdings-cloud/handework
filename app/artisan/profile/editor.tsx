@@ -7,7 +7,7 @@ import type { ChangeEvent } from "react";
 import { api } from "../../../lib/api";
 import { findServices } from "../../../lib/service-catalogue";
 
-type Profile = { latitude?: number | null; longitude?: number | null; display_name: string; trade: string; secondary_services?: string; bio?: string; starting_price?: number; radius_km: number; languages?: string; city?: string; area?: string; instant_booking: boolean; avatar_url?: string | null; verification_status?: string; available?: boolean };
+type Profile = { latitude?: number | null; longitude?: number | null; display_name: string; trade: string; secondary_services?: string; bio?: string; starting_price?: number; radius_km: number; languages?: string; city?: string; area?: string; instant_booking: boolean; remote_enabled?: boolean; avatar_url?: string | null; verification_status?: string; available?: boolean };
 
 export function ProfileEditor() {
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -74,6 +74,7 @@ export function ProfileEditor() {
     <label>City or town<input value={profile.city??""} onChange={e=>set("city",e.target.value)} placeholder="Accra"/></label><label>Neighbourhood or area<input value={profile.area??""} onChange={e=>set("area",e.target.value)} placeholder="East Legon"/></label>
     <LocationPicker value={profile.latitude != null && profile.longitude != null ? `${profile.latitude},${profile.longitude}` : ""} onSelect={(pin,label) => { const [latitude, longitude] = pin.split(",").map(Number); setProfile(current => current ? { ...current, latitude, longitude, area: current.area || label || "" } : current); }} />
     <label>Languages<input value={profile.languages ?? ""} onChange={event => set("languages", event.target.value)} placeholder="English, Twi, Ga…" /></label>
+    <label className="setting-row"><span><b>Accept remote requests</b><small>Available for graphic design, website development and software architecture when listed in your services.</small></span><input type="checkbox" checked={Boolean(profile.remote_enabled)} onChange={event=>set("remote_enabled",event.target.checked)}/></label>
     <label className="setting-row"><span><b>Instant booking</b><small>Use your starting price only on dates marked available</small></span><input type="checkbox" checked={profile.instant_booking} onChange={event => set("instant_booking", event.target.checked)} /></label>
     {notice && <p className="data-note" role="status">{notice}</p>}<button className="button button-orange" disabled={busy}>{busy ? "Saving…" : "Save profile"}</button>
   </form>;

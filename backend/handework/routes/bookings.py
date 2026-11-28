@@ -31,7 +31,11 @@ ALLOWED_TRANSITIONS = {
 
 def transition(booking, target, actor, note=None):
     target = BookingStatus(target)
-    if target not in ALLOWED_TRANSITIONS.get(booking.status, set()): raise ValueError(f"Cannot move booking from {booking.status.value} to {target.value}")
+    allowed = ALLOWED_TRANSITIONS.get(booking.status, set())
+    if booking.delivery_mode == "remote":
+        if booking.status == BookingStatus.FUNDED:
+            allowed = (allowed - {BookingStatus.EN_ROUTE}) | {BookingStatus.IN_PROGRESS}
+    if target not in allowed: raise ValueError(f"Cannot move booking from {booking.status.value} to {target.value}")
     before = booking.status.value; booking.status = target
     if target == BookingStatus.COMPLETED: booking.completed_at = datetime.now(timezone.utc)
     db.session.add(BookingStatusEvent(booking_id=booking.id, actor_id=actor.id, from_status=before, to_status=target.value, note=note))
@@ -67,6 +71,16 @@ def bookings():
         existing = db.session.get(Booking, booking_id)
         if existing:
             return jsonify(existing.public())
+    from ..services.remote_delivery import remote_service
+    mode = data.get("delivery_mode", "onsite")
+    if mode not in ("onsite", "remote"):
+        return jsonify(message="Invalid delivery mode"), 422
+    if mode == "remote":
+        if not remote_service(data.get("service") if isinstance(data.get("service"), str) else ""):
+            return jsonify(message="This service is not enabled for remote delivery"), 422
+        if data.get("instant_booking") or data.get("smart_dispatch"):
+            return jsonify(message="Remote services require a quotation"), 422
+        data.update(address="Remote service", area="Remote", city="Online", coordinates=None)
     required = ("service", "description", "address", "area", "city", "contact_phone")
     if any(not str(data.get(field) or "").strip() for field in required): return jsonify({"message": "Complete the service, job, address, city and contact fields", "code": "missing_booking_fields"}), 422
     scheduled = None
@@ -92,7 +106,7 @@ def bookings():
         end = estimated_end(scheduled, duration_minutes(data.get("duration_minutes")))
     except ValueError as error:
         return jsonify(message=str(error)), 422
-    booking = Booking(reference=f"VV-{secrets.token_hex(4).upper()}", customer_id=user.id, service=data["service"].strip(), description=data["description"].strip(), address=data["address"].strip(), area=data["area"].strip(), city=data["city"].strip(), scheduled_start=scheduled, scheduled_end=end, budget_type=data.get("budget_type", "quote"), budget_amount=data.get("budget") or None, contact_phone=data["contact_phone"].strip())
+    booking = Booking(delivery_mode=mode, reference=f"VV-{secrets.token_hex(4).upper()}", customer_id=user.id, service=data["service"].strip(), description=data["description"].strip(), address=data["address"].strip(), area=data["area"].strip(), city=data["city"].strip(), scheduled_start=scheduled, scheduled_end=end, budget_type=data.get("budget_type", "quote"), budget_amount=data.get("budget") or None, contact_phone=data["contact_phone"].strip())
     instant_artisan = None
     if data.get("coordinates"):
         from .marketplace import parse_coordinates
@@ -113,13 +127,13 @@ def bookings():
         artisan = ArtisanProfile.query.filter_by(id=data["artisan_id"], verification_status="approved", available=True).filter(ArtisanProfile.user.has(User.status == "active"), ArtisanProfile.radius_km > 0).first()
         if not artisan: return jsonify({"message": "This artisan is not available for booking"}), 409
         blocker = booking_blocker(artisan, booking.service, booking_coordinates(booking), scheduled,
-                                  require_hours=data.get("instant_booking") is True, scheduled_end=end)
+                                  require_hours=data.get("instant_booking") is True, scheduled_end=end, delivery_mode=booking.delivery_mode)
         if blocker: return jsonify(message=blocker),409
         booking.artisan_id = artisan.id
         if bool(data.get("instant_booking")):
             # Serialize reservations for this professional before checking capacity.
             artisan = ArtisanProfile.query.filter_by(id=artisan.id).with_for_update().populate_existing().one()
-            blocker = booking_blocker(artisan, booking.service, booking_coordinates(booking), scheduled, require_hours=True, scheduled_end=end)
+            blocker = booking_blocker(artisan, booking.service, booking_coordinates(booking), scheduled, require_hours=True, scheduled_end=end, delivery_mode=booking.delivery_mode)
             if blocker: return jsonify(message=blocker),409
             if reserved_start_conflict(artisan.id, scheduled, scheduled_end=end):
                 return jsonify(message="This professional already has a booking at that time."),409
@@ -177,7 +191,7 @@ def reschedule_booking(booking_id):
     except ValueError as error:
         return jsonify(message=str(error)), 422
     if booking.artisan_id:
-        blocker = booking_blocker(booking.artisan, booking.service, booking_coordinates(booking), scheduled, require_hours=True, scheduled_end=end)
+        blocker = booking_blocker(booking.artisan, booking.service, booking_coordinates(booking), scheduled, require_hours=True, scheduled_end=end, delivery_mode=booking.delivery_mode)
         if blocker:
             return jsonify(message=blocker), 409
     previous = booking.scheduled_start.isoformat() if booking.scheduled_start else "not scheduled"
@@ -263,7 +277,7 @@ def quote(booking_id):
     if profile.verification_status != "approved": return jsonify({"message": "Complete verification before quoting for work."}), 403
     if booking.artisan_id not in (None, profile.id): return jsonify({"message": "This request is assigned to another artisan"}), 409
     if booking.status not in (BookingStatus.REQUESTED, BookingStatus.QUOTED): return jsonify({"message": "This booking no longer accepts quotes"}), 409
-    blocker = booking_blocker(profile, booking.service, booking_coordinates(booking), booking.scheduled_start, scheduled_end=booking.scheduled_end)
+    blocker = booking_blocker(profile, booking.service, booking_coordinates(booking), booking.scheduled_start, scheduled_end=booking.scheduled_end, delivery_mode=booking.delivery_mode)
     if blocker: return jsonify(message=blocker),409
     data = request.get_json(silent=True) or {}
     try:
@@ -288,7 +302,7 @@ def accept_quote(booking_id, quote_id):
     user = current_user(); booking = Booking.query.filter_by(id=booking_id, customer_id=user.id).with_for_update().first_or_404(); row = Quote.query.filter_by(id=quote_id, booking_id=booking.id, status="submitted").first_or_404()
     if booking.status != BookingStatus.QUOTED: return jsonify({"message": "This quote can no longer be accepted"}), 409
     artisan = ArtisanProfile.query.filter_by(id=row.artisan_id).with_for_update().one()
-    blocker = booking_blocker(artisan, booking.service, booking_coordinates(booking), booking.scheduled_start, scheduled_end=booking.scheduled_end)
+    blocker = booking_blocker(artisan, booking.service, booking_coordinates(booking), booking.scheduled_start, scheduled_end=booking.scheduled_end, delivery_mode=booking.delivery_mode)
     if blocker: return jsonify(message=blocker),409
     if reserved_start_conflict(artisan.id, booking.scheduled_start, booking.id, scheduled_end=booking.scheduled_end):
         return jsonify(message="This professional already has a booking at that time."),409
@@ -327,6 +341,8 @@ def job_route(booking_id):
     booking=booking_for_user(booking_id,current_user())
     if not booking:
         return jsonify(message="Booking unavailable"),404
+    if booking.delivery_mode == "remote":
+        return jsonify(message="Remote bookings do not have a driving route"), 409
     artisan=booking.artisan
     if not artisan or None in (artisan.latitude,artisan.longitude,booking.latitude,booking.longitude):
         return jsonify(message="A route needs both a service location and a job pin"),409

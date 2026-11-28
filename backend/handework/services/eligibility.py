@@ -4,6 +4,7 @@ from ..models import Availability, Booking, BookingStatus
 from .distance import haversine_km
 from .service_catalogue import specific_service, capability_matches
 from .specialist_credentials import credential_blocker
+from .remote_delivery import remote_capable
 
 
 def readiness(profile):
@@ -52,10 +53,12 @@ def estimated_end(start, minutes):
     return end
 
 
-def booking_blocker(profile, service, coordinates=None, scheduled=None, require_hours=False, scheduled_end=None):
+def booking_blocker(profile, service, coordinates=None, scheduled=None, require_hours=False, scheduled_end=None, delivery_mode="onsite"):
     if profile.user.status != "active" or profile.verification_status != "approved":
         return "This professional is not eligible to accept work."
-    if not profile.available or not 1 <= profile.radius_km <= 100:
+    if delivery_mode == "remote" and not remote_capable(profile, service):
+        return "This professional has not enabled remote delivery for the requested service."
+    if not profile.available or (delivery_mode != "remote" and not 1 <= profile.radius_km <= 100):
         return "This professional is not accepting work."
     specific = specific_service(service)
     if specific and not capability_matches(specific, profile.trade, profile.secondary_services):
@@ -63,7 +66,7 @@ def booking_blocker(profile, service, coordinates=None, scheduled=None, require_
     credential_issue = credential_blocker(profile, service)
     if credential_issue:
         return credential_issue
-    if coordinates is not None:
+    if delivery_mode != "remote" and coordinates is not None:
         if profile.latitude is None or profile.longitude is None:
             return "This professional has not configured a service location."
         if haversine_km(*coordinates, profile.latitude, profile.longitude) > profile.radius_km:
