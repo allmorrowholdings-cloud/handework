@@ -1,3 +1,4 @@
+import { SupportHistory } from "./support-history";
 import { BrowserPushSettings } from "./browser-push-settings";
 import { AuthenticatorSettings } from "./authenticator-settings";
 import { AppShell } from "../components/app-shell";
@@ -15,6 +16,7 @@ export default function Settings() {
             <a href="#personal">Personal details <span>01</span></a>
             <a href="#security">Account security <span>02</span></a>
             <a href="#notifications">Browser notifications <span>03</span></a>
+            <a href="#support">Support requests <span>04</span></a>
           </nav>
           <div className="hw-settings-note">
             <strong>Make this workspace yours.</strong>
@@ -25,6 +27,7 @@ export default function Settings() {
           <div id="personal"><AccountSettings /></div>
           <div id="security"><AuthenticatorSettings /><GoogleLinkSettings /></div>
           <div id="notifications"><BrowserPushSettings /></div>
+          <div id="support"><SupportHistory /></div>
         </div>
       </section>
     </AppShell>

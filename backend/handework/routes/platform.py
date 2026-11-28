@@ -396,6 +396,15 @@ def organizations():
     memberships=OrganizationMember.query.filter_by(user_id=user.id).all();rows=Organization.query.filter(Organization.id.in_([x.organization_id for x in memberships])).all() if memberships else [];return jsonify({"items":[{"id":x.id,"name":x.name,"status":x.status} for x in rows]})
 
 
+@bp.get("/support/mine")
+@role_required(Role.CUSTOMER, Role.ARTISAN)
+def my_support():
+    user = current_user()
+    rows = SupportTicket.query.filter_by(user_id=user.id).order_by(SupportTicket.created_at.desc(), SupportTicket.id.desc()).limit(100).all()
+    return jsonify({"items": [{"id": row.id, "topic": row.topic, "message": row.message,
+        "status": row.status, "created_at": row.created_at.isoformat()} for row in rows]})
+
+
 @bp.post("/support")
 def support():
     verify_jwt_in_request(optional=True); user_id=get_jwt_identity();data=request.get_json(silent=True) or {};message=str(data.get("message") or "").strip();email=str(data.get("email") or "").strip()
