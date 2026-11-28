@@ -10,7 +10,7 @@ from ..security import current_user, role_required
 from ..services.distance import haversine_km
 from ..services.maps import geocode, places, point, LocationUnavailable
 from ..services.matching import matching_score
-from ..services.eligibility import readiness, parse_start
+from ..services.eligibility import readiness, parse_start, duration_minutes, estimated_end
 from ..services.service_catalogue import CATALOGUE, specific_service, capability_matches
 from ..services.storage import private_download_url, upload_file, metadata_for, delete_object
 from ..services.workproof import public_workproof
@@ -68,20 +68,22 @@ def search_artisans():
     if request.args.get("coordinates") and not coordinates:
         return jsonify(message="Invalid search coordinates"),422
     try:
-        weekday = date.fromisoformat(request.args["date"]).weekday() if request.args.get("date") else None
+        day = date.fromisoformat(request.args["date"]) if request.args.get("date") else None
+        weekday = day.weekday() if day else None
     except ValueError:
         return jsonify(message="Date must use YYYY-MM-DD"),422
     try:
         start = parse_start(request.args["start_time"]) if request.args.get("start_time") else None
         if start is not None and weekday is None:
             raise ValueError("Choose a date with the start time")
+        end = estimated_end(datetime.combine(day, start) if day and start else None, duration_minutes(request.args.get("duration_minutes")))
     except ValueError as error:
         return jsonify(message=str(error)),422
-    rows = ranked_artisans(service,coordinates,distance_limit,request.args.get("location"),weekday,start)
+    rows = ranked_artisans(service,coordinates,distance_limit,request.args.get("location"),weekday,start,end.time() if end else None)
     return jsonify({"items": rows[:50], "meta": {"service": service, "coordinates_used": bool(coordinates), "distance_km": distance_limit}})
 
 
-def ranked_artisans(service,coordinates,distance_limit,location=None,weekday=None,start=None):
+def ranked_artisans(service,coordinates,distance_limit,location=None,weekday=None,start=None,end=None):
     query = ArtisanProfile.query.filter_by(verification_status="approved", available=True).filter(ArtisanProfile.user.has(User.status == "active"), ArtisanProfile.radius_km > 0)
     specific = specific_service(service)
     if service and not specific:
@@ -101,6 +103,8 @@ def ranked_artisans(service,coordinates,distance_limit,location=None,weekday=Non
         slots = db.select(Availability.artisan_id).where(Availability.weekday==weekday, Availability.active.is_(True))
         if start is not None:
             slots = slots.where(Availability.start_time <= start, Availability.end_time > start)
+        if end is not None:
+            slots = slots.where(Availability.end_time >= end)
         query = query.filter(ArtisanProfile.id.in_(slots))
     for profile in query.yield_per(200):
         if specific and not capability_matches(specific, profile.trade, profile.secondary_services):

@@ -1,6 +1,6 @@
 """Shared booking eligibility checks; no payment or verification state mutations."""
-from datetime import time
-from ..models import Availability
+from datetime import time, timedelta
+from ..models import Availability, Booking, BookingStatus
 from .distance import haversine_km
 from .service_catalogue import specific_service, capability_matches
 
@@ -28,7 +28,30 @@ def within_slot(slot, start):
     return bool(slot and slot.active and slot.start_time <= start < slot.end_time)
 
 
-def booking_blocker(profile, service, coordinates=None, scheduled=None, require_hours=False):
+def duration_minutes(value):
+    """Optional estimated duration, restricted to same-day supported slots."""
+    if value is None or value == "":
+        return None
+    if isinstance(value, bool) or not isinstance(value, (int, str)) or not str(value).isdigit():
+        raise ValueError("Choose a duration from 30 to 480 minutes in half-hour intervals.")
+    minutes = int(value)
+    if minutes < 30 or minutes > 480 or minutes % 30:
+        raise ValueError("Choose a duration from 30 to 480 minutes in half-hour intervals.")
+    return minutes
+
+
+def estimated_end(start, minutes):
+    if minutes is None:
+        return None
+    if start is None:
+        raise ValueError("Choose a scheduled start for an estimated duration.")
+    end = start + timedelta(minutes=minutes)
+    if end.date() != start.date():
+        raise ValueError("Choose a duration that ends on the same day.")
+    return end
+
+
+def booking_blocker(profile, service, coordinates=None, scheduled=None, require_hours=False, scheduled_end=None):
     if profile.user.status != "active" or profile.verification_status != "approved":
         return "This professional is not eligible to accept work."
     if not profile.available or not 1 <= profile.radius_km <= 100:
@@ -44,9 +67,9 @@ def booking_blocker(profile, service, coordinates=None, scheduled=None, require_
     if scheduled is not None:
         slots = Availability.query.filter_by(artisan_id=profile.id).all()
         # Legacy professionals without saved hours remain eligible for quote requests only.
-        if require_hours or slots:
+        if require_hours or slots or scheduled_end is not None:
             slot = next((row for row in slots if row.weekday == scheduled.weekday()), None)
-            if not within_slot(slot, scheduled.time()):
+            if not within_slot(slot, scheduled.time()) or (scheduled_end is not None and (scheduled_end.date() != scheduled.date() or scheduled_end.time() > slot.end_time)):
                 return "This professional is not working at the selected time."
     return None
 
@@ -55,3 +78,24 @@ def booking_coordinates(booking):
     if booking.latitude is None or booking.longitude is None:
         return None
     return booking.latitude, booking.longitude
+
+
+def reserved_start_conflict(artisan_id, scheduled, exclude_booking_id=None, scheduled_end=None):
+    """Half-open intervals; legacy unknown durations count as start-time points.
+
+    Caller must hold the artisan row lock. Locking read avoids stale snapshots.
+    """
+    if scheduled is None:
+        return False
+    query = Booking.query.with_entities(Booking.id).filter(
+        Booking.artisan_id == artisan_id,
+        ((Booking.scheduled_start < scheduled_end) if scheduled_end is not None
+         else (Booking.scheduled_start <= scheduled)),
+        ((Booking.scheduled_end > scheduled) | (Booking.scheduled_start >= scheduled)),
+        Booking.status.in_((BookingStatus.ACCEPTED, BookingStatus.FUNDED,
+                            BookingStatus.EN_ROUTE, BookingStatus.IN_PROGRESS,
+                            BookingStatus.COMPLETION_SUBMITTED, BookingStatus.DISPUTED)),
+    )
+    if exclude_booking_id is not None:
+        query = query.filter(Booking.id != exclude_booking_id)
+    return query.with_for_update().first() is not None

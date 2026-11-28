@@ -11,7 +11,7 @@ from ..models import ArtisanProfile, Availability, FileAsset, User, Booking, Boo
 from ..security import current_user, role_required
 from ..services.commission import commission_bps
 from ..services.payment_plan import installments, validate_schedule
-from ..services.eligibility import booking_blocker, booking_coordinates
+from ..services.eligibility import booking_blocker, booking_coordinates, reserved_start_conflict, duration_minutes, estimated_end
 from ..services.storage import private_download_url
 from ..services.notifications import dispatch_notifications, queue_notifications
 
@@ -88,7 +88,11 @@ def bookings():
             scheduled = datetime.combine(selected_date, time(hour, minute), tzinfo=timezone.utc)
         except (TypeError, ValueError):
             return jsonify({"message": "Choose a valid job date."}), 422
-    booking = Booking(reference=f"VV-{secrets.token_hex(4).upper()}", customer_id=user.id, service=data["service"].strip(), description=data["description"].strip(), address=data["address"].strip(), area=data["area"].strip(), city=data["city"].strip(), scheduled_start=scheduled, budget_type=data.get("budget_type", "quote"), budget_amount=data.get("budget") or None, contact_phone=data["contact_phone"].strip())
+    try:
+        end = estimated_end(scheduled, duration_minutes(data.get("duration_minutes")))
+    except ValueError as error:
+        return jsonify(message=str(error)), 422
+    booking = Booking(reference=f"VV-{secrets.token_hex(4).upper()}", customer_id=user.id, service=data["service"].strip(), description=data["description"].strip(), address=data["address"].strip(), area=data["area"].strip(), city=data["city"].strip(), scheduled_start=scheduled, scheduled_end=end, budget_type=data.get("budget_type", "quote"), budget_amount=data.get("budget") or None, contact_phone=data["contact_phone"].strip())
     instant_artisan = None
     if data.get("coordinates"):
         from .marketplace import parse_coordinates
@@ -101,7 +105,7 @@ def bookings():
         if booking.latitude is None:
             return jsonify(message="Select a job pin for Smart Dispatch"),422
         matches = ranked_artisans(booking.service if booking.service!="Help me choose" else booking.description,
-                                  (booking.latitude,booking.longitude),100,weekday=scheduled.weekday() if scheduled else None,start=scheduled.time() if scheduled else None)
+                                  (booking.latitude,booking.longitude),100,weekday=scheduled.weekday() if scheduled else None,start=scheduled.time() if scheduled else None,end=end.time() if end else None)
         if not matches:
             return jsonify(message="No eligible artisan within service radius"),409
         data["artisan_id"]=matches[0]["id"]
@@ -109,10 +113,16 @@ def bookings():
         artisan = ArtisanProfile.query.filter_by(id=data["artisan_id"], verification_status="approved", available=True).filter(ArtisanProfile.user.has(User.status == "active"), ArtisanProfile.radius_km > 0).first()
         if not artisan: return jsonify({"message": "This artisan is not available for booking"}), 409
         blocker = booking_blocker(artisan, booking.service, booking_coordinates(booking), scheduled,
-                                  require_hours=data.get("instant_booking") is True)
+                                  require_hours=data.get("instant_booking") is True, scheduled_end=end)
         if blocker: return jsonify(message=blocker),409
         booking.artisan_id = artisan.id
         if bool(data.get("instant_booking")):
+            # Serialize reservations for this professional before checking capacity.
+            artisan = ArtisanProfile.query.filter_by(id=artisan.id).with_for_update().populate_existing().one()
+            blocker = booking_blocker(artisan, booking.service, booking_coordinates(booking), scheduled, require_hours=True, scheduled_end=end)
+            if blocker: return jsonify(message=blocker),409
+            if reserved_start_conflict(artisan.id, scheduled, scheduled_end=end):
+                return jsonify(message="This professional already has a booking at that time."),409
             if not scheduled: return jsonify({"message": "Choose a date for instant booking"}), 422
             slot = Availability.query.filter_by(artisan_id=artisan.id, weekday=scheduled.weekday(), active=True).first()
             if not artisan.instant_booking or artisan.starting_price is None or not slot: return jsonify({"message": "Instant booking is not available for this artisan and date"}), 409
@@ -161,13 +171,18 @@ def reschedule_booking(booking_id):
             raise ValueError
     except (KeyError, TypeError, ValueError):
         return jsonify(message="Choose a future date and time between 6 AM and 8 PM, in half-hour intervals."), 422
+    try:
+        minutes = int((booking.scheduled_end - booking.scheduled_start).total_seconds() / 60) if booking.scheduled_end and booking.scheduled_start else None
+        end = estimated_end(scheduled, minutes)
+    except ValueError as error:
+        return jsonify(message=str(error)), 422
     if booking.artisan_id:
-        blocker = booking_blocker(booking.artisan, booking.service, booking_coordinates(booking), scheduled, require_hours=True)
+        blocker = booking_blocker(booking.artisan, booking.service, booking_coordinates(booking), scheduled, require_hours=True, scheduled_end=end)
         if blocker:
             return jsonify(message=blocker), 409
     previous = booking.scheduled_start.isoformat() if booking.scheduled_start else "not scheduled"
     booking.scheduled_start = scheduled
-    booking.scheduled_end = None
+    booking.scheduled_end = end
     db.session.add(BookingStatusEvent(booking_id=booking.id, actor_id=user.id, from_status=booking.status.value, to_status=booking.status.value, note=f"Schedule changed from {previous} to {scheduled.isoformat()}"))
     ids = queue_notifications(booking.artisan.user, "Booking time changed", f"{booking.reference}: {scheduled.strftime('%Y-%m-%d %H:%M')} GMT.", {"booking_id":booking.id}) if booking.artisan else []
     db.session.commit()
@@ -248,7 +263,7 @@ def quote(booking_id):
     if profile.verification_status != "approved": return jsonify({"message": "Complete verification before quoting for work."}), 403
     if booking.artisan_id not in (None, profile.id): return jsonify({"message": "This request is assigned to another artisan"}), 409
     if booking.status not in (BookingStatus.REQUESTED, BookingStatus.QUOTED): return jsonify({"message": "This booking no longer accepts quotes"}), 409
-    blocker = booking_blocker(profile, booking.service, booking_coordinates(booking), booking.scheduled_start)
+    blocker = booking_blocker(profile, booking.service, booking_coordinates(booking), booking.scheduled_start, scheduled_end=booking.scheduled_end)
     if blocker: return jsonify(message=blocker),409
     data = request.get_json(silent=True) or {}
     try:
@@ -273,8 +288,10 @@ def accept_quote(booking_id, quote_id):
     user = current_user(); booking = Booking.query.filter_by(id=booking_id, customer_id=user.id).with_for_update().first_or_404(); row = Quote.query.filter_by(id=quote_id, booking_id=booking.id, status="submitted").first_or_404()
     if booking.status != BookingStatus.QUOTED: return jsonify({"message": "This quote can no longer be accepted"}), 409
     artisan = ArtisanProfile.query.filter_by(id=row.artisan_id).with_for_update().one()
-    blocker = booking_blocker(artisan, booking.service, booking_coordinates(booking), booking.scheduled_start)
+    blocker = booking_blocker(artisan, booking.service, booking_coordinates(booking), booking.scheduled_start, scheduled_end=booking.scheduled_end)
     if blocker: return jsonify(message=blocker),409
+    if reserved_start_conflict(artisan.id, booking.scheduled_start, booking.id, scheduled_end=booking.scheduled_end):
+        return jsonify(message="This professional already has a booking at that time."),409
     booking.artisan_id, booking.agreed_amount, row.status = row.artisan_id, row.amount, "accepted"
     Quote.query.filter(Quote.booking_id == booking.id, Quote.id != row.id).update({Quote.status: "declined"})
     transition(booking, BookingStatus.ACCEPTED, user, "Customer accepted quote")

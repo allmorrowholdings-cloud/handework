@@ -165,7 +165,7 @@ class Booking(UUIDMixin, TimestampMixin, db.Model):
     artisan = db.relationship("ArtisanProfile", foreign_keys=[artisan_id], lazy="joined")
 
     def public(self):
-        return {"id": self.id, "reference": self.reference, "service": self.service, "description": self.description, "area": self.area, "city": self.city, "scheduled_start": self.scheduled_start.isoformat() if self.scheduled_start else None, "budget_type": self.budget_type, "budget_amount": float(self.budget_amount) if self.budget_amount is not None else None, "agreed_amount": float(self.agreed_amount) if self.agreed_amount is not None else None, "currency": self.currency, "status": self.status.value, "artisan": {"id": self.artisan.id, "display_name": self.artisan.display_name, "trade": self.artisan.trade} if self.artisan else None, "created_at": self.created_at.isoformat()}
+        return {"id": self.id, "reference": self.reference, "service": self.service, "description": self.description, "area": self.area, "city": self.city, "scheduled_start": self.scheduled_start.isoformat() if self.scheduled_start else None, "scheduled_end": self.scheduled_end.isoformat() if self.scheduled_end else None, "budget_type": self.budget_type, "budget_amount": float(self.budget_amount) if self.budget_amount is not None else None, "agreed_amount": float(self.agreed_amount) if self.agreed_amount is not None else None, "currency": self.currency, "status": self.status.value, "artisan": {"id": self.artisan.id, "display_name": self.artisan.display_name, "trade": self.artisan.trade} if self.artisan else None, "created_at": self.created_at.isoformat()}
 
 
 class BookingStatusEvent(UUIDMixin, db.Model):
