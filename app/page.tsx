@@ -1,4 +1,3 @@
-import { Breadcrumbs } from "./components/breadcrumbs";
 import { ServiceCarousel } from "./components/service-carousel";
 import Link from "next/link";
 import { Header } from "./components/header";
@@ -17,7 +16,6 @@ export default function Home() {
     <PwaHomeGate><main className="home-market">
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify({"@context":"https://schema.org","@type":"WebApplication",name:"aWork",url:"https://www.allmorrow.com/aWork",applicationCategory:"BusinessApplication",operatingSystem:"Web",publisher:{"@type":"Organization",name:"Allmorrow",url:"https://www.allmorrow.com/",logo:"https://www.allmorrow.com/logo.png"}})}} />
       <Header />
-      <Breadcrumbs />
       <section className="hero hero-light" id="top">
         <div className="shell hero-grid hero-grid-visual">
           <div className="hero-copy">
@@ -25,15 +23,14 @@ export default function Home() {
             <HomeFinder />
 
           </div>
-          <div className="am-hero-film"><video src="/aWork/media/awork-security.mp4" controls playsInline preload="metadata" aria-label="aWork security and trust film" /></div>
+          <div className="am-hero-film"><video src="/aWork/media/awork-security.mp4" poster="/aWork/media/awork-security-poster.webp" width={864} height={1362} controls playsInline preload="metadata" aria-label="aWork security and trust film" /></div>
         </div>
       </section>
 
       <section className="home-process" id="how-it-works" aria-labelledby="home-process-title">
-        <div className="shell am-how-film">
-          <h2 id="home-process-title">How aWork works</h2>
-          <video src="/aWork/media/how-awork-works.mp4" controls playsInline preload="none" aria-label="How aWork works" />
-          <Link className="home-process-cta" href="/bookings/new">Describe your job</Link>
+        <div className="am-film-editorial">
+          <div className="am-film-copy"><h2 id="home-process-title">How aWork works</h2><Link className="home-process-cta" href="/bookings/new">Describe your job</Link></div>
+          <video src="/aWork/media/how-awork-works.mp4" poster="/aWork/media/how-awork-works-poster.webp" width={2144} height={966} controls playsInline preload="metadata" aria-label="How aWork works" />
         </div>
       </section>
 
@@ -47,14 +44,14 @@ export default function Home() {
       <section className="home-workproof" aria-labelledby="home-workproof-title">
         <div className="shell home-workproof-grid">
           <div className="home-workproof-intro">
-            <h2 id="home-workproof-title">A trade is a profession. Your work should prove it.</h2>
-            <p>A qualification or apprenticeship should be the beginning, not the end of your career. Show what you can do with a professional portfolio, verified job history and WorkProof. Let your work speak before assumptions do.</p>
+            <h2 id="home-workproof-title">aWork WorkProof</h2>
+
             <div className="home-workproof-actions">
               <Link href="/join/artisan" className="home-process-cta">Build your reputation</Link>
             </div>
           </div>
           <div className="home-workproof-illustration">
-            <img src="/aWork/media/workproof-phone.webp" width={941} height={1672} loading="lazy" decoding="async" alt="Illustrative WorkProof professional profile displayed on a phone" /><p className="am-workproof-example">Illustrative profile. The person and performance figures are examples, not actual aWork records.</p>
+            <img src="/aWork/media/workproof-phone.webp" width={941} height={1672} loading="lazy" decoding="async" alt="Illustrative WorkProof professional profile displayed on a phone" /><small className="am-example-label">Example profile</small>
           </div>
         </div>
       </section>

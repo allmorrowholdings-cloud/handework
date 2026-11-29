@@ -1,8 +1,10 @@
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").trim().replace(/\/+$/, "");
 
 export type ApiError = { message: string; code?: string; fields?: Record<string, string[]> };
 
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+  if (!API_URL) throw new Error("aWork API is not configured. Contact support.");
+
   const token = accessToken();
   const headers = new Headers(init.headers);
   headers.set("Accept", "application/json");
