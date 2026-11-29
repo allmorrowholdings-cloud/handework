@@ -1,6 +1,7 @@
 "use client";
 import {useState} from "react";
 import Link from "next/link";
+import {ServiceCarousel} from "./service-carousel";
 import {catalogue,findServices,serviceNames} from "../../lib/service-catalogue";
 
 const categories=[...new Set(catalogue.map(row=>row.category))];
@@ -17,6 +18,7 @@ export function ServiceDiscovery({installed=false}:{installed?:boolean}){
     {!installed&&<header className="hw-discovery-heading"><span>THE RIGHT HANDS FOR THE JOB</span><h1>Get it done with skilled hands.</h1><p>From everyday fixes to specialist projects. Choose what needs doing and tell us where.</p></header>}
     <div className="hw-discovery-search"><label htmlFor="hw-discovery-query">What do you need help with?</label><input id="hw-discovery-query" type="search" placeholder="Try AC repair, CCTV or cleaning" value={query} onChange={e=>{setQuery(e.target.value);setLimit(24)}}/></div>
     {!installed&&!browsing&&<><div className="hw-discovery-section-head"><h2>Popular services</h2><button type="button" onClick={()=>setShowAll(true)}>See all →</button></div><div className="hw-discovery-featured">{featured.filter(item=>serviceNames.includes(item.name)).map(item=><Link key={item.name} href={book(item.name)} className="hw-discovery-tile"><span className="hw-discovery-tile-art" style={item.image?{backgroundImage:`url(/aWork/services/${item.image})`}:undefined} aria-hidden="true">{!item.image&&item.mark}</span><b>{item.name}</b><span aria-hidden="true">↗</span></Link>)}</div></>}
+    {installed&&!browsing&&<ServiceCarousel variant="installed"/>}
     <div className="hw-discovery-section-head"><h2>Explore by category</h2>{browsing&&<button type="button" onClick={()=>{setQuery("");setCategory("");setShowAll(false);setLimit(24)}}>Reset</button>}</div>
     <label className="hw-discovery-category">Service category<select value={category} onChange={e=>{setCategory(e.target.value);setShowAll(true);setLimit(24)}}><option value="">All {categories.length} categories</option>{categories.map(name=><option key={name}>{name}</option>)}</select></label>
     {!browsing&&<div className="hw-discovery-categories">{categories.slice(0,8).map(name=><button type="button" key={name} onClick={()=>{setCategory(name);setShowAll(true);setLimit(24)}}>{name}{!installed&&<span aria-hidden="true">→</span>}</button>)}</div>}
