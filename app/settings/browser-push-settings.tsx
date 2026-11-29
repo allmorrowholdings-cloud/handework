@@ -58,7 +58,7 @@ export function BrowserPushSettings() {
         </strong>
 
         <p>
-          Receive important handEwork updates on this browser,
+          Receive important aWork updates on this browser,
           even when you are not viewing the website.
         </p>
 

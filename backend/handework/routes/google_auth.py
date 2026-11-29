@@ -1,4 +1,4 @@
-"""Verified Google Identity Services authentication for handEwork web/PWA.
+"""Verified Google Identity Services authentication for aWork web/PWA.
 
 Google identities are linked by stable `sub`, never auto-linked by matching email.
 """
@@ -102,7 +102,7 @@ def google_register():
         return jsonify(message="First and last name are required", code="missing_name"), 422
     user = User(email=email, phone=phone, first_name=first, last_name=last, role=Role.CUSTOMER, referral_code=secrets.token_hex(4).upper())
     user.set_password(password)
-    # Google is authoritative for gmail.com addresses and Workspace accounts; external addresses still require handEwork email verification.
+    # Google is authoritative for gmail.com addresses and Workspace accounts; external addresses still require aWork email verification.
     if email.endswith("@gmail.com") or claims.get("hd"):
         user.email_verified_at = datetime.now(timezone.utc)
     db.session.add(user)
@@ -122,16 +122,16 @@ def google_link():
     if not user or user.status != "active":
         return jsonify(message="Account unavailable"), 403
     if not claims or normalize_email(claims["email"]) != user.email:
-        return jsonify(message="Select the Google account matching your handEwork email", code="identity_mismatch"), 403
+        return jsonify(message="Select the Google account matching your aWork email", code="identity_mismatch"), 403
     if not user.check_password(str(data.get("password") or "")):
-        return jsonify(message="Confirm your current handEwork password", code="password_required"), 403
+        return jsonify(message="Confirm your current aWork password", code="password_required"), 403
     step = requires_totp(user, data)
     if step:
         return step
     if GoogleIdentity.query.filter_by(google_sub=claims["sub"]).first():
         return jsonify(message="This Google account is already connected", code="already_linked"), 409
     if GoogleIdentity.query.filter_by(user_id=user.id).first():
-        return jsonify(message="This handEwork account already has a linked Google identity", code="already_linked"), 409
+        return jsonify(message="This aWork account already has a linked Google identity", code="already_linked"), 409
     db.session.add(GoogleIdentity(user_id=user.id, google_sub=claims["sub"]))
     db.session.commit()
     return jsonify(message="Google sign-in connected successfully")

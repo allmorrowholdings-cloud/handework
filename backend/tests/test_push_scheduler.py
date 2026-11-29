@@ -105,7 +105,7 @@ def test_firebase_send_mocked(monkeypatch):
 
     def fake_send(message, app=None):
         assert message.token == "test-token"
-        assert message.notification.title == "handEwork"
+        assert message.notification.title == "aWork"
         return "mock-message-id"
 
     monkeypatch.setattr(

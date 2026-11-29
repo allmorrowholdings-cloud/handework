@@ -8,28 +8,28 @@ import { SessionActivity } from "./components/session-activity";
 import "maplibre-gl/dist/maplibre-gl.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://handework.allmorrow.com"),
-  title: { default: "handEwork | Get it done with skilled hands.", template: "%s | handEwork" },
-  description: "Get it done with skilled hands. Find trusted artisans near you, book work clearly and pay safely with handEwork.",
-  applicationName: "handEwork",
-  manifest: "/manifest.webmanifest",
+  metadataBase: new URL("https://www.allmorrow.com"),
+  title: { default: "aWork | Get it done with skilled hands.", template: "%s | aWork" },
+  description: "Get it done with skilled hands. Find trusted artisans near you, book work clearly and pay safely with aWork.",
+  applicationName: "aWork",
+  manifest: "/aWork/manifest.webmanifest",
   openGraph: {
-    title: "handEwork | Get it done with skilled hands.",
-    description: "Get it done with skilled hands. Find trusted artisans near you, book work clearly and pay safely with handEwork.",
-    siteName: "handEwork",
-    images: [{ url: "/handework-opening-poster.png", alt: "handEwork — Get it done with skilled hands." }],
+    title: "aWork | Get it done with skilled hands.",
+    description: "Get it done with skilled hands. Find trusted artisans near you, book work clearly and pay safely with aWork.",
+    siteName: "aWork",
+    images: [{ url: "/aWork/awork-social.png", alt: "aWork — Get it done with skilled hands." }],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    images: ["/handework-opening-poster.png"],
-    title: "handEwork | Get it done with skilled hands.",
-    description: "Get it done with skilled hands. Find trusted artisans near you, book work clearly and pay safely with handEwork.",
+    images: ["/aWork/awork-social.png"],
+    title: "aWork | Get it done with skilled hands.",
+    description: "Get it done with skilled hands. Find trusted artisans near you, book work clearly and pay safely with aWork.",
   },
   icons: {
-    icon: [{ url: "/favicon.png", type: "image/png", sizes: "512x512" }],
-    shortcut: "/favicon.png",
-    apple: "/handework-app-icon-192.png",
+    icon: [{ url: "/aWork/awork-icon-512.png", type: "image/png", sizes: "512x512" }],
+    shortcut: "/aWork/awork-icon-512.png",
+    apple: "/aWork/awork-icon-192.png",
   },
 };
 

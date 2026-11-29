@@ -11,7 +11,7 @@ from .gmail import send_email
 
 DAY = timedelta(days=1)
 CODE_LIFETIME = timedelta(minutes=20)
-ACCOUNT_SUBJECTS = {"verify": "Welcome to handEwork - verify your email", "reset": "Reset your handEwork password"}
+ACCOUNT_SUBJECTS = {"verify": "Welcome to aWork - verify your email", "reset": "Reset your aWork password"}
 
 
 def enabled():
@@ -43,7 +43,7 @@ def queue_account_email(user, action):
     Notification.query.filter_by(user_id=user.id, channel="email", title=ACCOUNT_SUBJECTS[action],
                                  read_at=None).update({"read_at": datetime.now(timezone.utc)})
     return queue_email(user, ACCOUNT_SUBJECTS[action],
-                       "Enter this code on the handEwork account page. It expires in 20 minutes.",
+                       "Enter this code on the aWork account page. It expires in 20 minutes.",
                        {"account_action": action})
 
 
@@ -72,7 +72,7 @@ def deliver_email(notification_id):
         text += " Code: " + account_code(row, user)
         action = row.data["account_action"]
         page = "Forgot password?" if action == "reset" else "Verify email"
-        text += f" Open the handEwork sign-in page and select {page}."
+        text += f" Open the aWork sign-in page and select {page}."
     quota = EmailQuota.query.filter_by(id=1).with_for_update().one()
     if not quota.window_start or utc(quota.window_start) + DAY <= now:
         quota.window_start, quota.reserved = now, 0

@@ -11,12 +11,12 @@ import { SafetyVideo } from "./components/safety-video";
 import { PwaHomeGate } from "./components/pwa-home-gate";
 
 
-export const metadata = { title: { absolute: "Find skilled professionals in Ghana | handEwork" }, description: "Find plumbers, electricians, cleaners and other skilled professionals in Ghana. Describe your job, compare quotes and follow your work with handEwork.", alternates: { canonical: "/" } };
+export const metadata = { title: { absolute: "Find skilled professionals in Ghana | aWork" }, description: "Find plumbers, electricians, cleaners and other skilled professionals in Ghana. Describe your job, compare quotes and follow your work with aWork.", alternates: { canonical: "/aWork/" } };
 
 export default function Home() {
   return (
     <PwaHomeGate><main className="home-market">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify({"@context":"https://schema.org","@type":"Organization",name:"handEwork",url:"https://handework.allmorrow.com/",logo:"https://handework.allmorrow.com/handework-logo.png",slogan:"Get it done with skilled hands."})}} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify({"@context":"https://schema.org","@type":"Organization",name:"aWork",url:"https://www.allmorrow.com/aWork/",logo:"https://www.allmorrow.com/aWork/awork-logo.svg",slogan:"Get it done with skilled hands."})}} />
       <Header />
       <section className="hero hero-light" id="top">
         <div className="shell hero-grid hero-grid-visual">
@@ -27,7 +27,7 @@ export default function Home() {
 
           </div>
           <div className="home-hammer" aria-hidden="true">
-            <img src="/handework-hammer.webp" width={1024} height={1024} alt="" fetchPriority="high" />
+            <img src="/aWork/handework-hammer.webp" width={1024} height={1024} alt="" fetchPriority="high" />
           </div>
         </div>
       </section>
@@ -70,16 +70,16 @@ export default function Home() {
         </div>
       </section>
 
-      {/* HANDEWORK_PWA_GPS_INTEGRATIONS_2026 */}
+      {/* AWORK_PWA_GPS_INTEGRATIONS_2026 */}
       <section className="section shell service-showcase" id="services">
         <div className="section-head"><div><h2>What needs doing?</h2><p>From repairs to celebrations, start with the work you need done.</p></div></div>
         <div className="service-visual-grid">{services.filter((service) => service.name !== "Catering").map((service) => (
           <Link className="service-visual-card" href={`/bookings/new?service=${encodeURIComponent(service.name)}`} key={service.name}>
             <div className="service-visual-media">
               <picture>
-                <source media="(prefers-reduced-motion: reduce)" srcSet={`/services/home/animated/stills/${service.image}.webp`} />
+                <source media="(prefers-reduced-motion: reduce)" srcSet={`/aWork/services/home/animated/stills/${service.image}.webp`} />
                 <img
-                  src={`/services/home/animated/${service.image}.webp`}
+                  src={`/aWork/services/home/animated/${service.image}.webp`}
                   alt=""
                   loading="lazy"
                   decoding="async"
@@ -101,7 +101,7 @@ export default function Home() {
           </div>
         </div>
       </section>
-      <section className="shell hw-training-story"><div><h2>Finished training. Now what?</h2></div><div><p>Completing vocational school does not automatically bring customers, tools or a workshop. handEwork helps you present your skills professionally, create a portfolio and connect with real opportunities.</p><p>Explore short practical courses and training opportunities to develop your craft. Course access, location and fees depend on each provider.</p><Link href="/training" className="home-process-cta">Explore training opportunities</Link></div></section>
+      <section className="shell hw-training-story"><div><h2>Finished training. Now what?</h2></div><div><p>Completing vocational school does not automatically bring customers, tools or a workshop. aWork helps you present your skills professionally, create a portfolio and connect with real opportunities.</p><p>Explore short practical courses and training opportunities to develop your craft. Course access, location and fees depend on each provider.</p><Link href="/training" className="home-process-cta">Explore training opportunities</Link></div></section>
       <Professionals />
 
       <section className="home-workproof" aria-labelledby="home-workproof-title">
@@ -114,11 +114,11 @@ export default function Home() {
             </div>
           </div>
           <div className="home-workproof-illustration">
-            <img src="/workproof-kwame-illustration.webp" width={1122} height={1402} loading="lazy" decoding="async" alt="Illustrative WorkProof interface concept. The person, job counts, reviews and ratings shown are examples, not real handEwork records." />
+            <img src="/aWork/workproof-kwame-illustration.webp" width={1122} height={1402} loading="lazy" decoding="async" alt="Illustrative WorkProof interface concept. The person, job counts, reviews and ratings shown are examples, not real aWork records." />
           </div>
         </div>
       </section>
-      {/* HANDEWORK_SAFETY_DRIVE_EMBED_2026 */}
+      {/* AWORK_SAFETY_DRIVE_EMBED_2026 */}
       <section
         className="home-safety" id="safety"
         aria-labelledby="home-safety-title"
@@ -132,7 +132,7 @@ export default function Home() {
 
             <p>
               From professional verification to clearer
-              job records and support, see how handEwork
+              job records and support, see how aWork
               helps you manage work with confidence.
             </p>
           </div>
@@ -168,7 +168,7 @@ export default function Home() {
           </details>
           <details>
             <summary>What if I cannot find someone available for my job?</summary>
-            <p>Try another location, service or distance when describing your job. You can also <Link href="/bookings/new">describe your job</Link> to start a request. Availability and responses depend on real professionals using handEwork.</p>
+            <p>Try another location, service or distance when describing your job. You can also <Link href="/bookings/new">describe your job</Link> to start a request. Availability and responses depend on real professionals using aWork.</p>
           </details>
         </div>
       </section>

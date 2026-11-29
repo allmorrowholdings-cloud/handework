@@ -55,13 +55,13 @@ export function SubmissionManager() {
   return <>
     <form className="app-card action-form" onSubmit={submit}>
       <h2>Submit an external link</h2>
-      <p>Use Drive for non-sensitive material. Keep IDs, selfies, KYC, payout verification and booking or dispute evidence in the private handEwork upload forms.</p>
+      <p>Use Drive for non-sensitive material. Keep IDs, selfies, KYC, payout verification and booking or dispute evidence in the private aWork upload forms.</p>
       <label>Purpose<select name="purpose" value={purpose} onChange={e => setPurpose(e.target.value)}>
         {Object.entries(labels).filter(([key]) => key !== "portfolio" || role === "artisan").map(([key, label]) => <option key={key} value={key}>{label}</option>)}
       </select></label>
       {purpose === "course_material" && <label>Course<select name="course_id" required defaultValue=""><option value="">Choose a published course</option>
         {courses.map(course => <option value={course.id} key={course.id}>{course.title}</option>)}</select></label>}
-      <p>{purpose === "supporting_document" ? "You and handEwork administrators can see this submission." : "Approved links appear on the public portfolio or training page."} Your Drive sharing settings control who can open the file or folder.</p>
+      <p>{purpose === "supporting_document" ? "You and aWork administrators can see this submission." : "Approved links appear on the public portfolio or training page."} Your Drive sharing settings control who can open the file or folder.</p>
       <label>Title<input name="title" required maxLength={180}/></label>
       <label>Google Drive sharing link<input name="url" type="url" required maxLength={2048}/></label>
       <button className="button button-dark" disabled={!role || busy}>Submit link</button>
@@ -78,7 +78,7 @@ export function SubmissionManager() {
           <small>Replacing this link sends it back for review.</small><button disabled={busy}>Save replacement</button>
           <button type="button" onClick={() => setEditing("")}>Cancel</button></form>
         : <div><button disabled={busy} onClick={() => setEditing(item.id)}>Replace link</button>{" "}
-          <button disabled={busy} onClick={() => { if (window.confirm("Remove this link from handEwork?")) void save("DELETE", {version:item.version}, item.id); }}>Remove link</button></div>}
+          <button disabled={busy} onClick={() => { if (window.confirm("Remove this link from aWork?")) void save("DELETE", {version:item.version}, item.id); }}>Remove link</button></div>}
       </article>)}
     </section>
   </>;

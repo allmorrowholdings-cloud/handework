@@ -32,8 +32,8 @@ export function AppWelcomeClient() {
     return () => { active = false; };
   }, [router]);
 
-  return <main className="hw-pwa-welcome" aria-label="handEwork welcome screen">
-    <video className="hw-app-splash-video" aria-label="Opening handEwork" src="/handework-opening.mp4" poster="/handework-opening-poster.png" autoPlay muted playsInline preload="auto" />
+  return <main className="hw-pwa-welcome" aria-label="aWork welcome screen">
+    <img src="/aWork/awork-logo-dark.svg" alt="aWork" width={240} height={90} />
     <span className="hw-app-splash-brand">from ALLMORROW</span>
   </main>;
 }

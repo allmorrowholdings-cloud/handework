@@ -7,7 +7,7 @@ import { GoogleLinkSettings } from "./google-link-settings";
 
 export default function Settings() {
   return (
-    <AppShell title="Settings" note="Make handEwork work the way you do.">
+    <AppShell title="Settings" note="Make aWork work the way you do.">
       <section className="app-content hw-settings">
         <aside className="hw-settings-nav">
           <span className="hw-kicker">ACCOUNT CONTROL</span>
@@ -20,7 +20,7 @@ export default function Settings() {
           </nav>
           <div className="hw-settings-note">
             <strong>Make this workspace yours.</strong>
-            <p>Manage how you access handEwork and stay connected.</p>
+            <p>Manage how you access aWork and stay connected.</p>
           </div>
         </aside>
         <div className="hw-settings-body">

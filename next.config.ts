@@ -9,9 +9,16 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  basePath: "/aWork",
   typescript: { tsconfigPath: "tsconfig.vercel.json" },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      ...["admin", "auth", "dashboard", "wallet", "bookings", "messages", "notifications", "settings", "saved", "calendar", "my-jobs", "disputes", "referrals"].map(path => ({
+        source: `/${path}/:path*`,
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }, { key: "Cache-Control", value: "private, no-store" }],
+      })),
+    ];
   },
 };
 

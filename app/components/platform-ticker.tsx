@@ -1,13 +1,13 @@
 const platforms = [
-  { name: "Gmail", src: "/platform-logos/gmail.png" },
-  { name: "Vercel", src: "/platform-logos/vercel.png" },
-  { name: "Firebase", src: "/platform-logos/firebase.png" },
-  { name: "Paystack", src: "/platform-logos/paystack.png" },
+  { name: "Gmail", src: "/aWork/platform-logos/gmail.png" },
+  { name: "Vercel", src: "/aWork/platform-logos/vercel.png" },
+  { name: "Firebase", src: "/aWork/platform-logos/firebase.png" },
+  { name: "Paystack", src: "/aWork/platform-logos/paystack.png" },
 ];
 
 export function PlatformTicker() {
   return (
-    <section className="hw-platforms hw-platform-logos" aria-label="Platforms used by handEwork">
+    <section className="hw-platforms hw-platform-logos" aria-label="Platforms used by aWork">
       <div className="hw-platforms-window">
         <div className="hw-platforms-track">
           {[0, 1].map(group => (

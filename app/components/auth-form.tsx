@@ -172,9 +172,9 @@ export function AuthForm({ mode, onAuthenticated, onSwitch }: {
   if (step === "link") return <form className="auth-form hw-auth-progress" onSubmit={linkGoogle}>
     <div className="hw-auth-progress-heading"><span className="hw-auth-step">SECURE ACCOUNT CONNECTION</span>
       <h2>Welcome back.</h2>
-      <p>You already have a handEwork account. Enter your existing password once to connect Google. After that, you can use Google to sign in.</p>
+      <p>You already have a aWork account. Enter your existing password once to connect Google. After that, you can use Google to sign in.</p>
     </div>
-    <label>Current handEwork password<span className="password-field"><input required autoComplete="current-password" type={showPassword ? "text" : "password"} value={existingPassword} onChange={e => setExistingPassword(e.target.value)} /><button type="button" className="password-toggle" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(v => !v)}><EyeIcon visible={showPassword}/></button></span></label>
+    <label>Current aWork password<span className="password-field"><input required autoComplete="current-password" type={showPassword ? "text" : "password"} value={existingPassword} onChange={e => setExistingPassword(e.target.value)} /><button type="button" className="password-toggle" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(v => !v)}><EyeIcon visible={showPassword}/></button></span></label>
     {error && <p className="form-error" role="alert">{error}</p>}
     <button className="button button-orange full-button" disabled={!ready || busy}>{busy ? "Connecting securely…" : "Connect Google & continue"}</button>
     <button type="button" className="hw-auth-inline-link" onClick={startAgain}>Back to sign in</button>
@@ -203,6 +203,6 @@ export function AuthForm({ mode, onAuthenticated, onSwitch }: {
       <button className="button button-orange full-button" disabled={!ready || busy}>{busy ? "Please wait…" : mode === "create" ? "Create my account" : "Sign in with email"}</button>
     </form>
     {mode === "create" && <p className="hw-auth-helper">New customer? Choose Google above to create an account, or <Link href="/auth/create-account">use the standard signup form</Link>.</p>}
-    <p className="auth-switch">{onSwitch ? <button type="button" className="hw-auth-inline-link" onClick={onSwitch}>{mode === "sign-in" ? "Create an account" : "Sign in instead"}</button> : mode === "sign-in" ? <>New to handEwork? <Link href="/auth/create-account">Create an account</Link></> : <>Already registered? <Link href="/auth/sign-in">Sign in</Link></>}</p>
+    <p className="auth-switch">{onSwitch ? <button type="button" className="hw-auth-inline-link" onClick={onSwitch}>{mode === "sign-in" ? "Create an account" : "Sign in instead"}</button> : mode === "sign-in" ? <>New to aWork? <Link href="/auth/create-account">Create an account</Link></> : <>Already registered? <Link href="/auth/sign-in">Sign in</Link></>}</p>
   </div>;
 }

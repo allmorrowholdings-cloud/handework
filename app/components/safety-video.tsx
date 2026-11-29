@@ -20,7 +20,7 @@ export function SafetyVideo() {
     {visible && <iframe
       loading="eager"
       src={videoUrl}
-      title="handEwork safety and trust film"
+      title="aWork safety and trust film"
       allow="autoplay; fullscreen; encrypted-media"
       allowFullScreen
       referrerPolicy="strict-origin-when-cross-origin"

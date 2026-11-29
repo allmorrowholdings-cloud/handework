@@ -2,7 +2,7 @@ const technologies = ["Next.js", "React", "TypeScript", "Flask", "MySQL", "Redis
 
 export function TechnologyTicker() {
   return (
-    <section className="home-technology" aria-label="Technology behind handEwork">
+    <section className="home-technology" aria-label="Technology behind aWork">
       <div className="shell home-technology-heading">
         <div>
           <p className="home-technology-kicker">BEHIND THE PLATFORM</p>

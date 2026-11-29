@@ -12,7 +12,9 @@
     "start": "vinext start",
     "test": "npm run build && node --test tests/rendered-html.test.mjs",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "dev:awork": "next dev --hostname 0.0.0.0 --port 3000",
+    "start:awork": "next start --port 3000"
   },
   "dependencies": {
     "drizzle-orm": "0.45.2",
@@ -43,5 +45,5 @@
     "wrangler": "4.92.0"
   },
   "type": "module",
-  "displayName": "handEwork | Powering Everyday Work"
+  "displayName": "aWork | Get it done with skilled hands."
 }

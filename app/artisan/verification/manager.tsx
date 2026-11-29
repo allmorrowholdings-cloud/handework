@@ -85,7 +85,7 @@ export function VerificationManager() {
           <label className={`verify-upload ${approved ? "disabled" : ""}`} htmlFor={`verification-${check.kind}`}>{actionText}<input id={`verification-${check.kind}`} disabled={approved || busyKind === check.kind} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={(event) => void upload(check.kind, event)} /></label>}
       </div>;
     })}
-    {profileStatus === "approved" && <p><a href="/artisan/profile">Service location</a> · <a href="/artisan/availability">Availability</a></p>}
+    {profileStatus === "approved" && <p><a href="/aWork/artisan/profile">Service location</a> · <a href="/aWork/artisan/availability">Availability</a></p>}
     {notice && <p className="data-note" role="status">{notice}</p>}
 
   </div>;

@@ -128,7 +128,7 @@ def request_code(user_id, phone):
 
     send_sms(
         phone,
-        f"Your handEwork verification code is {code}. "
+        f"Your aWork verification code is {code}. "
         "It expires in 5 minutes. Do not share it."
     )
 

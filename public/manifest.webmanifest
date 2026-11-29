@@ -1,20 +1,20 @@
 {
-  "id": "/",
-  "name": "handEwork",
-  "short_name": "handEwork",
-  "start_url": "/app-welcome",
-  "scope": "/",
+  "id": "/aWork/",
+  "name": "aWork",
+  "short_name": "aWork",
+  "start_url": "/aWork/app-welcome",
+  "scope": "/aWork/",
   "display": "standalone",
   "background_color": "#111111",
   "theme_color": "#111111",
   "icons": [
     {
-      "src": "/handework-app-icon-192.png",
+      "src": "/aWork/awork-icon-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "/handework-app-icon-512.png",
+      "src": "/aWork/awork-icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
     }

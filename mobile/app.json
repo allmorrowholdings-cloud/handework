@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "handEwork",
+    "name": "aWork",
     "slug": "handework",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -11,26 +11,48 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.handework.app",
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "handEwork uses your location to find available artisans near the job.",
-        "NSCameraUsageDescription": "handEwork uses the camera for verification and job photos.",
-        "NSPhotoLibraryUsageDescription": "Choose work and job photos to attach to handEwork records."
+        "NSLocationWhenInUseUsageDescription": "aWork uses your location to find available artisans near the job.",
+        "NSCameraUsageDescription": "aWork uses the camera for verification and job photos.",
+        "NSPhotoLibraryUsageDescription": "Choose work and job photos to attach to aWork records."
       }
     },
     "android": {
       "package": "com.handework.app",
-      "permissions": ["ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION", "CAMERA", "POST_NOTIFICATIONS"]
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "CAMERA",
+        "POST_NOTIFICATIONS"
+      ]
     },
     "plugins": [
       "expo-router",
       "expo-secure-store",
       "expo-notifications",
-      ["expo-location", {"locationWhenInUsePermission": "Allow handEwork to find skilled workers near the job."}],
-      ["expo-image-picker", {"photosPermission": "Choose photos for bookings, work updates and your portfolio."}]
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow aWork to find skilled workers near the job."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose photos for bookings, work updates and your portfolio."
+        }
+      ]
     ],
-    "experiments": {"typedRoutes": true},
+    "experiments": {
+      "typedRoutes": true
+    },
     "extra": {
-      "router": {"origin": false},
-      "eas": {"projectId": "REPLACE_WITH_EAS_PROJECT_ID"}
-    }
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "REPLACE_WITH_EAS_PROJECT_ID"
+      }
+    },
+    "icon": "./assets/awork-icon.png"
   }
 }

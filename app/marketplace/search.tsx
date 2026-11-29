@@ -185,7 +185,7 @@ export function MarketplaceSearch() {
                 <div className="artisan-details">
                   <div className="result-title"><h2>{item.display_name}</h2>{item.verified && <span>Verified</span>}</div>
                   <p>{item.trade}</p>
-                  <small>{current.located && item.distance_km != null ? `${item.distance_km.toFixed(1)} km away` : "Distance unavailable"} · {item.review_count > 0 ? `${item.rating?.toFixed(1) ?? "–"} from ${item.review_count} reviews` : "New on handEwork"}</small>
+                  <small>{current.located && item.distance_km != null ? `${item.distance_km.toFixed(1)} km away` : "Distance unavailable"} · {item.review_count > 0 ? `${item.rating?.toFixed(1) ?? "–"} from ${item.review_count} reviews` : "New on aWork"}</small>
                 </div>
                 <div className="result-price">{item.starting_price != null ? <><span>From</span><b>{item.currency} {item.starting_price.toLocaleString()}</b></> : <span>Quote required</span>}
                   <Link href={`/artisans/${item.id}`}>View profile</Link>

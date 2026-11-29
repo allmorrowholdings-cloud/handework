@@ -192,7 +192,7 @@ def start_operation(payment_id, kind, key, data, actor_id):
         op.provider_id = provider_id
     else:
         result = remote("POST", "/transfer", json={"source": "balance", "amount": minor(amount), "currency": payment.currency,
-                        "recipient": op.recipient, "reference": op.id, "reason": "handEwork artisan payout"})
+                        "recipient": op.recipient, "reference": op.id, "reason": "aWork artisan payout"})
         if result.get("reference") != op.id:
             abort(502)
     db.session.commit()

@@ -70,7 +70,7 @@ function InteractiveMap({items,coordinates="",onPick,route}: Props) {
       map.on("click", event => pickRef.current?.(event.lngLat.lat, event.lngLat.lng));
       map.on("load", () => { if (!cancelled) { setReady(true); setFailed(false); } });
       map.on("error", event => {
-        console.warn("handEwork map resource error", event.error?.message);
+        console.warn("aWork map resource error", event.error?.message);
         if (!cancelled && !map?.isStyleLoaded()) setFailed(true);
       });
     }).catch(() => { if (!cancelled) setFailed(true); });

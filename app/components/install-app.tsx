@@ -64,16 +64,16 @@ export function InstallApp({ compact = false }: { compact?: boolean }) {
 
   if (installed) return null;
   return <div className={compact ? "header-install" : "footer-install"}>
-    {!compact && <div><strong>Take handEwork with you.</strong><p>Bookings, messages and WorkProof, one tap away.</p></div>}
-    <button type="button" aria-expanded={showHelp} aria-label="Install handEwork or show installation instructions" onClick={() => void install()}>
-      {compact ? <span className="header-install-label">Install app</span> : "Install handEwork"}
+    {!compact && <div><strong>Take aWork with you.</strong><p>Bookings, messages and WorkProof, one tap away.</p></div>}
+    <button type="button" aria-expanded={showHelp} aria-label="Install aWork or show installation instructions" onClick={() => void install()}>
+      {compact ? <span className="header-install-label">Install app</span> : "Install aWork"}
     </button>
     {showHelp && <div className={compact ? "header-install-help" : "footer-install-help"} role="status">
       <button className="install-help-close" type="button" aria-label="Close installation instructions" onClick={() => setShowHelp(false)}>×</button>
-      <strong>Install handEwork</strong>
-      {device === "ios" ? <p>On iPhone or iPad, open handEwork in Safari, tap Share, select Add to Home Screen, then tap Add. Launch handEwork from the new Home Screen icon.</p> :
-        device === "android" ? <p>Open your browser menu and select Install app or Add to Home screen. Once installed, open handEwork from your home screen.</p> :
-        <p>On desktop {browser}, use your browser&apos;s Install app command in the address bar or browser menu. If not offered, continue using handEwork normally.</p>}
+      <strong>Install aWork</strong>
+      {device === "ios" ? <p>On iPhone or iPad, open aWork in Safari, tap Share, select Add to Home Screen, then tap Add. Launch aWork from the new Home Screen icon.</p> :
+        device === "android" ? <p>Open your browser menu and select Install app or Add to Home screen. Once installed, open aWork from your home screen.</p> :
+        <p>On desktop {browser}, use your browser&apos;s Install app command in the address bar or browser menu. If not offered, continue using aWork normally.</p>}
 
     </div>}
   </div>;

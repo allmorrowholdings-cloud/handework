@@ -1,5 +1,5 @@
 import React from"react";import{ActivityIndicator,Image,Pressable,StyleSheet,Text,TextInput,TextInputProps,View}from"react-native";import{colors,space}from"../theme";
-export function Logo({light=false}:{light?:boolean}){return <View><Text style={[s.logo,light&&{color:colors.white}]}>hand<Text style={{color:colors.orange}}>E</Text>work</Text><Text style={[s.tag,light&&{color:"#FFFFFF66"}]}>Get it done with skilled hands.</Text></View>}
+export function Logo({light=false}:{light?:boolean}){return <View><Text style={[s.logo,light&&{color:colors.white}]}>a<Text style={{color:colors.orange}}>W</Text>ork</Text><Text style={[s.tag,light&&{color:"#FFFFFF66"}]}>Get it done with skilled hands.</Text></View>}
 // Metro resolves bundled image assets from a static require.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 export function AllmorrowMark({dark=false}:{dark?:boolean}){return <View style={[s.parentMark,dark&&s.parentMarkDark]}><Text style={[s.parentFrom,dark&&{color:"#FFFFFF88"}]}>from</Text><Image source={require("../../assets/brand/allmorrow-logo.png")} resizeMode="contain" style={[s.parentLogo,dark&&{backgroundColor:colors.white}]}/></View>}

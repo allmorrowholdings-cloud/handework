@@ -52,7 +52,7 @@ def generate_otp(phone):
         "expiry": 5,
         "length": 6,
         "medium": "sms",
-        "message": "Your handEwork verification code is %otp_code%. Do not share this code.",
+        "message": "Your aWork verification code is %otp_code%. Do not share this code.",
         "number": number,
         "sender_id": os.getenv(
             "ARKESEL_SENDER_ID", "handEwork"

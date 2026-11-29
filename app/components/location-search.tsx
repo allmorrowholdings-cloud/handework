@@ -65,7 +65,7 @@ export function LocationSearch({ compact = false, initialService = "", initialLo
       const android = /Android/i.test(navigator.userAgent);
       const iphone = /iPhone|iPad|iPod/i.test(navigator.userAgent);
       const permissionHelp = android
-        ? "Your browser denied this request. Open site settings for handEwork, set Location to Allow or Ask, then retry. Also enable Location for your browser in Android Settings."
+        ? "Your browser denied this request. Open site settings for aWork, set Location to Allow or Ask, then retry. Also enable Location for your browser in Android Settings."
         : iphone
           ? "Your browser denied this request. In Safari, open Website Settings, change Location to Ask or Allow, then retry. Check Settings > Privacy & Security > Location Services if needed."
           : "Your browser denied this request. Change this site's Location permission to Ask or Allow in browser settings, then retry.";

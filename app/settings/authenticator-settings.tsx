@@ -99,12 +99,12 @@ export function AuthenticatorSettings() {
     setRecoveryCodes([]);
     setEnrollment(null);
     clearSession();
-    window.location.assign("/auth/sign-in");
+    window.location.assign("/aWork/auth/sign-in");
   }
 
   function downloadRecoveryCodes() {
     const content = [
-      "handEwork emergency recovery codes",
+      "aWork emergency recovery codes",
       "Keep these codes private and stored securely.",
       "Each code can be used only once.",
       "",

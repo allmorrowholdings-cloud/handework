@@ -73,8 +73,8 @@ export function DemoVideo() {
     <figure className="demo-video">
       <video
         ref={ref}
-        src="/allmorrow-demo.mp4"
-        aria-label="handEwork demonstration"
+        src="/aWork/allmorrow-demo.mp4"
+        aria-label="aWork demonstration"
         playsInline
         controls
         muted

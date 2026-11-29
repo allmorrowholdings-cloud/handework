@@ -185,7 +185,7 @@ def deliver_push_safely(notification_id):
             ):
                 result = send_expo(
                     [device.expo_push_token],
-                    "handEwork",
+                    "aWork",
                     "You have a new account update.",
                     {}
                 )

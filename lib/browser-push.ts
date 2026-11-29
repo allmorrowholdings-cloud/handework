@@ -75,8 +75,8 @@ export async function enableBrowserPush() {
   }
 
   const registration = await navigator.serviceWorker.register(
-    "/firebase-messaging-sw.js",
-    { scope: "/firebase-push/" }
+    "/aWork/firebase-messaging-sw.js",
+    { scope: "/aWork/firebase-push/" }
   );
 
   const messaging = await messagingInstance();

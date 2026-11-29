@@ -16,7 +16,7 @@ export function GoogleLinkSettings() {
     } catch (error) { setNotice(error instanceof Error ? error.message : "Unable to link this Google account."); }
   }
   return <section className="app-card settings-form"><h2>Google sign-in</h2><p>Connect your Google account to sign in securely. Confirm your current password and, if enabled, an authenticator code.</p>
-    <label>Current handEwork password<input type="password" value={password} autoComplete="current-password" onChange={event => setPassword(event.target.value)} /></label>
+    <label>Current aWork password<input type="password" value={password} autoComplete="current-password" onChange={event => setPassword(event.target.value)} /></label>
     <label>Authenticator code (if enabled)<input value={code} autoComplete="one-time-code" onChange={event => setCode(event.target.value)} /></label>
     {password && <GoogleButton onCredential={credential => { void link(credential); }} label="continue_with" />}
     {notice && <p role="status">{notice}</p>}

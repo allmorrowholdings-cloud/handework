@@ -2,11 +2,11 @@
   if (!event.data) return;
 
   event.waitUntil(
-    self.registration.showNotification("handEwork", {
+    self.registration.showNotification("aWork", {
       body: "You have a new account update.",
       tag: "handework-account-update",
       data: {
-        url: "/notifications"
+        url: "/aWork/notifications"
       }
     })
   );
@@ -21,7 +21,7 @@ self.addEventListener("notificationclick", function (event) {
       includeUncontrolled: true
     }).then(function (windows) {
       const destination = new URL(
-        "/notifications",
+        "/aWork/notifications",
         self.location.origin
       ).href;
 

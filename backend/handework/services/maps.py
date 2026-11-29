@@ -21,7 +21,7 @@ def point(latitude, longitude):
 
 def fetch(url, params):
     try:
-        response = httpx.get(url, params=params, timeout=8, headers={"User-Agent":"handEwork/1.0"})
+        response = httpx.get(url, params=params, timeout=8, headers={"User-Agent":"aWork/1.0"})
         response.raise_for_status()
         return response.json()
     except (ValueError, httpx.HTTPError):

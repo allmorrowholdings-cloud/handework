@@ -4,7 +4,7 @@ import { Footer } from "../../components/footer";
 
 export default function Pro() {
   return <main className="paper-page"><Header />
-    <section className="inner-hero"><div className="shell"><h1>handEwork Pro</h1>
+    <section className="inner-hero"><div className="shell"><h1>aWork Pro</h1>
       <p>Your workspace for bookings, availability, earnings and professional evidence.</p>
       <Link className="button button-orange" href="/artisan/dashboard">Open professional workspace</Link>
     </div></section>

@@ -123,7 +123,7 @@ def portable_report(artisan_id):
     import qrcode
     from qrcode.image.svg import SvgPathImage
     profile = ArtisanProfile.query.filter_by(id=artisan_id, verification_status="approved", portable_workproof_enabled=True).filter(ArtisanProfile.user.has(User.status == "active")).first_or_404()
-    report_url = "https://handework.allmorrow.com/workproof/" + profile.id
+    report_url = "https://www.allmorrow.com/aWork/workproof/" + profile.id
     buffer = io.BytesIO()
     qrcode.make(report_url, image_factory=SvgPathImage, border=4).save(buffer)
     result = jsonify(artisan_id=profile.id, display_name=profile.display_name, trade=profile.trade,

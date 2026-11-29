@@ -8,8 +8,8 @@ import { ThemeToggle } from "./theme-toggle";
 import { InstallApp } from "./install-app";
 
 export function Logo({ light = false }: { light?: boolean }) {
-  return <Link className={`logo logo-image ${light ? "logo-light" : ""}`} href="/" aria-label="handEwork home">
-    <span className="logo-image-wrap"><img className="brand-logo-light" src="/handework-logo.png" alt="handEwork" /><img className="brand-logo-dark" src="/handework-logo-dark.png" alt="" aria-hidden="true" /></span>
+  return <Link className={`logo logo-image ${light ? "logo-light" : ""}`} href="/" aria-label="aWork home">
+    <span className="logo-image-wrap"><img className="brand-logo-light" src="/aWork/awork-logo.svg" alt="aWork" /><img className="brand-logo-dark" src="/aWork/awork-logo-dark.svg" alt="" aria-hidden="true" /></span>
   </Link>;
 }
 

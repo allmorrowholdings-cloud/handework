@@ -39,13 +39,13 @@ def send_web_push(token):
 
     origin = os.getenv(
         "PUBLIC_WEB_URL",
-        "https://handework.allmorrow.com"
+        "https://www.allmorrow.com/aWork"
     ).rstrip("/")
 
     message = messaging.Message(
         token=token,
         notification=messaging.Notification(
-            title="handEwork",
+            title="aWork",
             body="You have a new account update."
         ),
         webpush=messaging.WebpushConfig(
