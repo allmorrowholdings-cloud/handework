@@ -1,9 +1,9 @@
+import { ServiceCarousel } from "./components/service-carousel";
 import Link from "next/link";
 import { Header } from "./components/header";
 import { Footer } from "./components/footer";
 import { LocationSearch } from "./components/location-search";
 
-import { services } from "../lib/services";
 import { Professionals } from "./components/professionals";
 import { DemoVideo } from "./components/demo-video";
 import { WorkforceSignal } from "./components/workforce-signal";
@@ -71,27 +71,7 @@ export default function Home() {
       </section>
 
       {/* AWORK_PWA_GPS_INTEGRATIONS_2026 */}
-      <section className="section shell service-showcase" id="services">
-        <div className="section-head"><div><h2>What needs doing?</h2><p>From repairs to celebrations, start with the work you need done.</p></div></div>
-        <div className="service-visual-grid">{services.filter((service) => service.name !== "Catering").map((service) => (
-          <Link className="service-visual-card" href={`/bookings/new?service=${encodeURIComponent(service.name)}`} key={service.name}>
-            <div className="service-visual-media">
-              <picture>
-                <source media="(prefers-reduced-motion: reduce)" srcSet={`/aWork/services/home/animated/stills/${service.image}.webp`} />
-                <img
-                  src={`/aWork/services/home/animated/${service.image}.webp`}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  width={360}
-                  height={240}
-                />
-              </picture>
-            </div>
-            <div className="service-visual-copy"><div><h3>{service.name}</h3><p>{service.note}</p></div></div>
-          </Link>
-        ))}</div>
-      </section>
+      <ServiceCarousel />
 
       <section className="home-evidence" aria-labelledby="home-evidence-title">
         <div className="shell">

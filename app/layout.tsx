@@ -3,6 +3,7 @@ import "./globals.css";
 import "./public-design.css";
 import "./website-growth.css";
 import "./service-discovery.css";
+import "./service-carousel.css";
 import "./allmorrow-system.css";
 import { ThemeInitializer } from "./components/theme-toggle";
 import { SessionActivity } from "./components/session-activity";
