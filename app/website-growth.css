@@ -226,3 +226,48 @@ html[data-theme="dark"] .hw-workspace-intro h2{color:#f7f4eb!important}html[data
   .hw-portable-report .hw-no-print { display: none !important; }
   .hw-portable-report li, .hw-portable-report dl { break-inside: avoid; }
 }
+
+/* AWORK_VIEWPORT_CONTAINMENT_2026 */
+
+html,
+body {
+    width: 100%;
+    max-width: 100%;
+    margin-inline: 0;
+    overflow-x: clip;
+}
+
+.home-market {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: clip;
+}
+
+.home-market > section {
+    max-width: 100%;
+    min-width: 0;
+}
+
+.site-header {
+    inset-inline: 0;
+    width: 100%;
+    max-width: 100%;
+}
+
+.home-market .hero-grid > * {
+    min-width: 0;
+}
+
+.home-market .hw-platforms-window,
+.home-market .home-technology-window {
+    max-width: 100%;
+    overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home-market .hw-platforms-window,
+    .home-market .home-technology-window {
+        overflow-x: auto;
+    }
+}
