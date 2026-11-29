@@ -26,7 +26,7 @@ export function FeaturedServices({onChoose}:{onChoose:(name:string)=>void}){
    {items.map(item=><Pressable key={item.name} accessibilityRole="button" accessibilityLabel={`Book ${item.name}`} onPress={()=>onChoose(item.name)} style={({pressed})=>[s.card,{width:card,opacity:pressed ? .8 : 1}]}>
     {/* React Native uses accessibilityLabel, not HTML alt. */}
     {/* eslint-disable-next-line jsx-a11y/alt-text */}
-    <Image source={item.image} accessible={false} style={s.image} resizeMode="cover"/>
+    <Image source={item.image} accessible={false} style={s.image} resizeMode="contain"/>
     <Text style={s.name}>{item.name}</Text><View style={s.action}><Text style={s.actionText}>Book service</Text></View>
    </Pressable>)}
   </ScrollView>

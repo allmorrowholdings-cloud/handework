@@ -8,7 +8,7 @@ import {Button,Field} from "../../src/components/ui";
 import {colors,space} from "../../src/theme";
 import {useAuth} from "../../src/auth/context";
 
-import {catalogue,findServices} from "../../src/service-catalogue";
+import {catalogue,findServices,serviceNames} from "../../src/service-catalogue";
 const regions=["Ahafo","Ashanti","Bono","Bono East","Central","Eastern","Greater Accra","North East","Northern","Oti","Savannah","Upper East","Upper West","Volta","Western","Western North"];
 const labels=["Service","Details","Photos","Location","Schedule","Budget","Match","Review"];
 type Picked={uri:string;name:string;type:string};
@@ -17,10 +17,11 @@ const base={delivery_mode:"onsite",service:"",description:"",address:"",area:"",
 
 export default function NewBooking(){
   const params=useLocalSearchParams<{artisan?:string;service?:string}>();const {user}=useAuth();
+  const requestedService=typeof params.service==="string"&&(serviceNames.includes(params.service)||params.service==="Help me choose")?params.service:"";
   const [serviceSearch,setServiceSearch]=useState("");
-  const [category,setCategory]=useState("");const [categoryPage,setCategoryPage]=useState(0);const categories=[...new Set(catalogue.map(row=>row.category))];const [serviceLimit,setServiceLimit]=useState(8);
+  const [category,setCategory]=useState(()=>catalogue.find(row=>row.name===requestedService)?.category||"");const [categoryPage,setCategoryPage]=useState(0);const categories=[...new Set(catalogue.map(row=>row.category))];const [serviceLimit,setServiceLimit]=useState(8);
   const serviceOptions=findServices(serviceSearch).filter(name=>!category||catalogue.some(row=>row.category===category&&row.name===name));
-  const [step,setStep]=useState(0);const [form,setForm]=useState({...base,service:params.service??"",contact_phone:user?.phone??""});
+  const [step,setStep]=useState(requestedService?1:0);const [form,setForm]=useState({...base,service:requestedService,contact_phone:user?.phone??""});
   const [media,setMedia]=useState<Picked[]>([]);const [matches,setMatches]=useState<Match[]>([]);const [selected,setSelected]=useState(params.artisan??"");
   const [savedAddresses,setSavedAddresses]=useState<{id:string;label:string;kind:string;address:string;area:string;city:string}[]>([]);
   const [favouriteNotice,setFavouriteNotice]=useState("");

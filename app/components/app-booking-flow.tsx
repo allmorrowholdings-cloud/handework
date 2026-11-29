@@ -19,15 +19,18 @@ function BookingEntry(){
   const params=useSearchParams();
   const requested=params.get("service")||"";
   const service=serviceNames.includes(requested)||requested==="Help me choose"?requested:"";
-  return <BookingFlow key={service} requestedService={service}/>;
+  const raw=params.get("coordinates")||"";
+  const parts=raw.split(",").map(Number);
+  const coordinates=raw && parts.length===2 && parts.every(Number.isFinite) && Math.abs(parts[0])<=90 && Math.abs(parts[1])<=180?raw:"";
+  return <BookingFlow key={service+":"+coordinates} requestedService={service} requestedCoordinates={coordinates}/>;
 }
-function BookingFlow({requestedService}:{requestedService:string}) {
-  const suffix=requestedService?":"+encodeURIComponent(requestedService):"";
+function BookingFlow({requestedService,requestedCoordinates}:{requestedService:string;requestedCoordinates:string}) {
+  const suffix=requestedService?":"+encodeURIComponent(requestedService+(requestedCoordinates?":"+requestedCoordinates:"")):"";
   const draftStorage="hw-app-booking-draft"+suffix;
   const requestStorage="hw-app-booking-request"+suffix;
   const router = useRouter();
-  const [step,setStep] = useState(()=>{if(typeof window==="undefined")return 0;try{return Math.max(0,Math.min(7,Number(JSON.parse(sessionStorage.getItem(draftStorage)||"{}").step)||0))}catch{return 0}});
-  const [form,setForm] = useState<typeof initial>(()=>{const defaults={...initial,service:requestedService};if(typeof window==="undefined")return defaults;try{return {...defaults,...JSON.parse(sessionStorage.getItem(draftStorage)||"{}").form}}catch{return defaults}});
+  const [step,setStep] = useState(()=>{const first=requestedService?1:0;if(typeof window==="undefined")return first;try{const draft=JSON.parse(sessionStorage.getItem(draftStorage)||"{}");return Math.max(first,Math.min(7,Number(draft.step)||0))}catch{return first}});
+  const [form,setForm] = useState<typeof initial>(()=>{const defaults={...initial,service:requestedService,coordinates:requestedCoordinates};if(typeof window==="undefined")return defaults;try{return {...defaults,...JSON.parse(sessionStorage.getItem(draftStorage)||"{}").form}}catch{return defaults}});
   const [media,setMedia] = useState<File[]>([]);
   const [matches,setMatches] = useState<Professional[]>([]);
   const [selected,setSelected] = useState("");
@@ -44,7 +47,7 @@ function BookingFlow({requestedService}:{requestedService:string}) {
   const region = regions.find(r=>r.name===form.region);
   const district = region?.districts.find(d=>d.name===form.district);
   const [serviceSearch,setServiceSearch]=useState("");
-  const [category,setCategory]=useState("");
+  const [category,setCategory]=useState(()=>catalogue.find(row=>row.name===requestedService)?.category||"");
   const [limit,setLimit]=useState(24);
   const serviceOptions = useMemo(()=>findServices(serviceSearch).filter(name=>!category||catalogue.some(row=>row.category===category&&row.name===name)),[serviceSearch,category]);
   const remoteAllowed=["graphic design","website development","software architecture"].includes(form.service.toLowerCase());
@@ -101,7 +104,7 @@ function BookingFlow({requestedService}:{requestedService:string}) {
     <div className="hw-app-progress" aria-label={`Step ${step+1} of 8`}><span style={{width:`${(step+1)/8*100}%`}}/></div>
     <div className="hw-app-flow-body"><p className="hw-app-eyebrow">{steps[step]} · Step {step+1}</p>
       {step===0&&<><h1>What do you need done?</h1><p>Choose a specific service or trade.</p><input type="search" aria-label="Search services" placeholder="AC repair, CCTV, cleaning..." value={serviceSearch} onChange={e=>{setServiceSearch(e.target.value);setLimit(24)}}/><label>Category<select value={category} onChange={e=>{setCategory(e.target.value);setLimit(24)}}><option value="">Choose category</option>{[...new Set(catalogue.map(row=>row.category))].map(name=><option key={name}>{name}</option>)}</select></label>{form.service&&<p role="status">Selected: {form.service}</p>}{(category||serviceSearch.trim())&&<><div className="hw-app-services">{serviceOptions.slice(0,limit).map(name=><button type="button" key={name} className={form.service===name?"chosen":""} onClick={()=>{update("service",name);setError("");setStep(1)}}>{name}<span aria-hidden="true">{form.service===name?"✓":""}</span></button>)}</div>{serviceOptions.length>limit&&<button type="button" className="hw-app-outline" onClick={()=>setLimit(n=>n+24)}>Show more services</button>}{!serviceOptions.length&&<p>No matching services. Try another term.</p>}</>}<button type="button" className="hw-app-outline" onClick={()=>{update("service","Help me choose");setError("");setStep(1)}}>Help me choose</button></>}
-      {step===1&&<><h1>Tell us about the job.</h1><p>A short description helps professionals understand the work.</p><label>Job details<textarea rows={6} value={form.description} onChange={e=>update("description",e.target.value)} placeholder="For example, my kitchen sink is leaking and the tap needs replacing."/></label></>}
+      {step===1&&<><h1>Tell us about the job.</h1><p>Selected service: <strong>{form.service}</strong></p><p>A short description helps professionals understand the work.</p><label>Job details<textarea rows={6} value={form.description} onChange={e=>update("description",e.target.value)} placeholder="For example, my kitchen sink is leaking and the tap needs replacing."/></label></>}
       {step===2&&<><h1>Add photos or a video.</h1><p>Optional, but useful for accurate estimates.</p><label className="hw-app-upload">Photos or short video<input type="file" multiple accept="image/jpeg,image/png,image/webp,video/mp4" onChange={pickMedia}/><span>{media.length?`${media.length} attachment(s) selected` : "Up to five JPG, PNG, WebP photos or MP4 clips"}</span></label><small>Files are uploaded when you confirm the job. Reselect them if the app refreshes.</small><label>Or add a Google Drive link (optional)<input type="url" placeholder="https://drive.google.com/..." value={form.drive_url} onChange={e=>update("drive_url",e.target.value)}/></label><small>Shared Drive links are reviewed separately; they are not automatically added to the booking gallery.</small></>}
       {step===3&&<>{remoteAllowed&&<div className="hw-app-choice"><button type="button" className={!remote?"chosen":""} onClick={()=>update("delivery_mode","onsite")}>On-site</button><button type="button" className={remote?"chosen":""} onClick={()=>update("delivery_mode","remote")}>Remote</button></div>}{remote?<><h1>Remote service</h1><p>Agree on digital delivery with your professional in the job conversation.</p></>:<><h1>Where is the job?</h1><p>Choose a location or enter your nearest landmark.</p>{savedAddresses.length>0&&<label>Saved address<select defaultValue="" onChange={e=>{const row=savedAddresses.find(x=>x.id===e.target.value);if(row){setGpsVerified(false);setForm(v=>({...v,address:row.address,area:row.area,city:row.city,coordinates:"",region:"",district:"",town:""}));}}}><option value="">Choose saved address</option>{savedAddresses.map(x=><option key={x.id} value={x.id}>{x.label}</option>)}</select></label>}<button type="button" className={`hw-app-outline ${(gpsVerified||Boolean(form.coordinates&&form.address&&form.city&&form.area))?"hw-app-gps-success":""}`} onClick={useGps} disabled={gpsBusy} aria-live="polite">{gpsBusy?"Finding your location…":(gpsVerified||Boolean(form.coordinates&&form.address&&form.city&&form.area))?"GPS location selected ✓":"Use my current location"}</button>{(gpsVerified||Boolean(form.coordinates&&form.address&&form.city&&form.area))&&<button type="button" className="hw-app-location-edit" onClick={()=>{setGpsVerified(false);setForm(v=>({...v,coordinates:"",area:"",address:"",city:""}))}}>Change location manually</button>}
         {!(gpsVerified||Boolean(form.coordinates&&form.address&&form.city&&form.area))&&<><label>Region<select value={form.region} onChange={e=>{setForm(v=>({...v,region:e.target.value,district:"",town:"",city:"",area:""}))}}><option value="">Choose region</option>{regions.map(r=><option key={r.name}>{r.name}</option>)}</select></label>

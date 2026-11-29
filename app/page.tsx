@@ -3,70 +3,37 @@ import { ServiceCarousel } from "./components/service-carousel";
 import Link from "next/link";
 import { Header } from "./components/header";
 import { Footer } from "./components/footer";
-import { LocationSearch } from "./components/location-search";
+import { HomeFinder } from "./components/home-finder";
 
 import { Professionals } from "./components/professionals";
-import { DemoVideo } from "./components/demo-video";
-import { SafetyVideo } from "./components/safety-video";
+
 import { PwaHomeGate } from "./components/pwa-home-gate";
 
 
-export const metadata = { title: { absolute: "Find skilled professionals in Ghana | aWork" }, description: "Find plumbers, electricians, cleaners and other skilled professionals in Ghana. Describe your job, compare quotes and follow your work with aWork.", alternates: { canonical: "/aWork/" } };
+export const metadata = { title: { absolute: "aWork | Find skilled professionals in Ghana | Allmorrow" }, description: "Find a professional in Ghana with aWork from Allmorrow. Choose a service, request a quote and manage your job from one place.", alternates: { canonical: "https://www.allmorrow.com/aWork" }, openGraph: { title: "aWork | Find skilled professionals in Ghana", description: "Choose a service, request a quote and manage your job with aWork from Allmorrow.", url: "https://www.allmorrow.com/aWork", siteName: "Allmorrow", images: [{url: "/aWork/awork-social.png"}] } };
 
 export default function Home() {
   return (
     <PwaHomeGate><main className="home-market">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify({"@context":"https://schema.org","@type":"Organization",name:"aWork",url:"https://www.allmorrow.com/aWork/",logo:"https://www.allmorrow.com/logo.png",slogan:"Get it done with skilled hands."})}} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify({"@context":"https://schema.org","@type":"WebApplication",name:"aWork",url:"https://www.allmorrow.com/aWork",applicationCategory:"BusinessApplication",operatingSystem:"Web",publisher:{"@type":"Organization",name:"Allmorrow",url:"https://www.allmorrow.com/",logo:"https://www.allmorrow.com/logo.png"}})}} />
       <Header />
       <Breadcrumbs />
       <section className="hero hero-light" id="top">
         <div className="shell hero-grid hero-grid-visual">
           <div className="hero-copy">
             <h1>Find a professional</h1>
-            <LocationSearch />
+            <HomeFinder />
 
           </div>
-          <div className="home-hammer" aria-hidden="true">
-            <img src="/aWork/handework-hammer.webp" width={1024} height={1024} alt="" fetchPriority="high" />
-          </div>
+          <div className="am-hero-film"><video src="/aWork/media/awork-security.mp4" controls playsInline preload="metadata" aria-label="aWork security and trust film" /></div>
         </div>
       </section>
 
       <section className="home-process" id="how-it-works" aria-labelledby="home-process-title">
-        <div className="shell home-process-grid">
-          <div className="home-process-copy">
-
-            <h2 id="home-process-title">How it works</h2>
-            <ol className="home-steps">
-              <li>
-                <span className="home-step-number" aria-hidden="true">01</span>
-                <div>
-                  <h3>Describe your job</h3>
-                  <p>Tell us what needs attention, where the job is and when you need help.</p>
-                </div>
-              </li>
-              <li>
-                <span className="home-step-number" aria-hidden="true">02</span>
-                <div>
-                  <h3>Agree on the details</h3>
-                  <p>Review the professional, scope and quote before committing to payment.</p>
-                </div>
-              </li>
-              <li>
-                <span className="home-step-number" aria-hidden="true">03</span>
-                <div>
-                  <h3>Review the result</h3>
-                  <p>Follow the job record, check the finished work and approve completion or raise a concern.</p>
-                </div>
-              </li>
-            </ol>
-            <Link className="home-process-cta" href="/bookings/new">
-              Describe your job <span aria-hidden="true">→</span>
-            </Link>
-          </div>
-          <div className="home-process-media">
-            <DemoVideo />
-          </div>
+        <div className="shell am-how-film">
+          <h2 id="home-process-title">How aWork works</h2>
+          <video src="/aWork/media/how-awork-works.mp4" controls playsInline preload="none" aria-label="How aWork works" />
+          <Link className="home-process-cta" href="/bookings/new">Describe your job</Link>
         </div>
       </section>
 
@@ -87,34 +54,11 @@ export default function Home() {
             </div>
           </div>
           <div className="home-workproof-illustration">
-            <img src="/aWork/workproof-kwame-illustration.webp" width={1122} height={1402} loading="lazy" decoding="async" alt="Illustrative WorkProof interface concept. The person, job counts, reviews and ratings shown are examples, not real aWork records." />
+            <img src="/aWork/media/workproof-phone.webp" width={941} height={1672} loading="lazy" decoding="async" alt="Illustrative WorkProof professional profile displayed on a phone" /><p className="am-workproof-example">Illustrative profile. The person and performance figures are examples, not actual aWork records.</p>
           </div>
         </div>
       </section>
-      {/* AWORK_SAFETY_DRIVE_EMBED_2026 */}
-      <section
-        className="home-safety" id="safety"
-        aria-labelledby="home-safety-title"
-      >
-        <div className="shell home-safety-inner">
-          <div className="home-safety-heading">
 
-            <h2 id="home-safety-title">
-              Know how your job is protected.
-            </h2>
-
-            <p>
-              From professional verification to clearer
-              job records and support, see how aWork
-              helps you manage work with confidence.
-            </p>
-          </div>
-
-          <SafetyVideo />
-
-
-        </div>
-      </section>
 
 
       <section className="shell booking-faq" aria-labelledby="home-faq-title">
