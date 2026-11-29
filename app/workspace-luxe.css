@@ -1,0 +1,407 @@
+/* Allmorrow Workspace Design System */
+
+:is(.hw-native-app-shell,.app-layout) {
+  --lux-bg:#f5f5f7;
+  --lux-card:#fff;
+  --lux-text:#171717;
+  --lux-muted:#676767;
+  --lux-line:#e5e5e7;
+  --lux-soft:#ededf0;
+  --lux-action:#171717;
+  --lux-action-text:#fff;
+  font-family:var(--am-font);
+}
+
+html[data-theme="dark"] :is(.hw-native-app-shell,.app-layout) {
+  --lux-bg:#101010;
+  --lux-card:#1b1b1b;
+  --lux-text:#f4f4f4;
+  --lux-muted:#b5b5b5;
+  --lux-line:#353535;
+  --lux-soft:#292929;
+  --lux-action:#f2f2f2;
+  --lux-action-text:#171717;
+}
+
+html[data-theme] .hw-native-app-shell,
+html[data-theme] .app-layout .hw-premium-main {
+  background:var(--lux-bg);
+  color:var(--lux-text);
+}
+
+.hw-native-app-shell *,
+.app-layout * {
+  box-sizing:border-box;
+}
+
+.hw-native-app-shell button,
+.app-layout button {
+  font-family:var(--am-font);
+}
+
+/* Floating navigation */
+
+.hw-native-app-shell .hw-app-bottom-nav {
+  width:min(440px,calc(100% - 32px));
+  min-height:70px;
+  padding:6px;
+  border-radius:25px;
+  background:var(--lux-card);
+  border:1px solid var(--lux-line);
+  box-shadow:0 8px 36px #00000014;
+}
+
+.hw-app-bottom-nav a,
+.hw-app-bottom-nav button {
+  font:500 11px/1.25 var(--am-font);
+  color:var(--lux-muted);
+  border-radius:19px;
+  gap:5px;
+  transition:background .18s ease,color .18s ease;
+}
+
+.hw-native-app-shell .hw-app-bottom-nav a[aria-current="page"],
+.hw-native-app-shell .hw-app-bottom-nav button[data-active=true],
+.hw-native-app-shell .hw-app-bottom-nav button[aria-expanded=true] {
+  background:var(--lux-action);
+  color:var(--lux-action-text);
+}
+
+/* Activities and Account drop-ups */
+
+.hw-native-app-shell .hw-app-menu-overlay {
+  background:#00000026;
+  padding:16px 16px calc(96px + env(safe-area-inset-bottom,0px));
+  backdrop-filter:blur(5px);
+}
+
+.hw-native-app-shell .hw-app-menu {
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  width:min(420px,100%);
+  max-height:min(72dvh,680px);
+  padding:18px;
+  border:1px solid var(--lux-line);
+  border-radius:26px;
+  color:var(--lux-text);
+  background:var(--lux-card);
+  box-shadow:0 18px 70px #00000020;
+  overscroll-behavior:contain;
+  animation:am-menu-enter .2s ease-out;
+}
+
+@keyframes am-menu-enter {
+  from { opacity:0; transform:translateY(12px) scale(.99); }
+  to { opacity:1; transform:translateY(0) scale(1); }
+}
+
+.am-menu-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:4px 6px 10px;
+  gap:12px;
+}
+
+.hw-app-menu .am-menu-heading h2 {
+  font:550 25px/1.2 var(--am-font);
+  letter-spacing:-.045em;
+  margin:0;
+}
+
+.hw-app-menu .am-menu-close {
+  display:grid;
+  place-items:center;
+  width:38px;
+  height:38px;
+  min-height:38px;
+  border:0;
+  padding:0;
+  background:var(--lux-soft);
+  border-radius:50%;
+}
+
+.hw-native-app-shell .hw-app-menu > a,
+.hw-native-app-shell .hw-app-menu > button {
+  display:flex;
+  align-items:center;
+  min-height:46px;
+  padding:11px 14px;
+  border:0;
+  border-radius:12px;
+  color:var(--lux-text);
+  font:500 14px/1.4 var(--am-font);
+  transition:background .15s ease;
+}
+
+.hw-app-menu > a:hover,
+.hw-app-menu > button:hover {
+  background:var(--lux-soft);
+}
+
+.hw-app-menu-theme {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  min-height:48px;
+  padding:6px 14px;
+  border-radius:12px;
+  font-size:14px;
+}
+
+.hw-app-menu-theme .theme-toggle {
+  display:grid;
+  place-items:center;
+  width:40px;
+  height:40px;
+  min-height:40px;
+  border:1px solid var(--lux-line);
+  border-radius:50%;
+  padding:0;
+}
+
+/* Shared dashboard surfaces */
+
+.hw-native-app-content {
+  max-width:1440px;
+  padding:clamp(18px,4vw,52px);
+}
+
+:is(.hw-native-app-shell,.app-layout) .stat-grid {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:14px;
+  border:0;
+  margin-bottom:24px;
+}
+
+:is(.hw-native-app-shell,.app-layout) .stat {
+  background:var(--lux-card);
+  border:1px solid var(--lux-line);
+  border-radius:20px;
+  min-width:0;
+  min-height:145px;
+  padding:22px;
+  color:var(--lux-text);
+}
+
+:is(.hw-native-app-shell,.app-layout) .stat > span {
+  font:500 13px/1.4 var(--am-font);
+  color:var(--lux-muted);
+  letter-spacing:0;
+  text-transform:none;
+}
+
+:is(.hw-native-app-shell,.app-layout) .stat strong {
+  font-size:clamp(21px,2.5vw,35px);
+  font-weight:600;
+  line-height:1.2;
+  letter-spacing:-.045em;
+  overflow-wrap:anywhere;
+  font-variant-numeric:tabular-nums;
+  color:var(--lux-text);
+}
+
+:is(.hw-native-app-shell,.app-layout) .stat small {
+  font-size:12px;
+  line-height:1.5;
+  color:var(--lux-muted);
+}
+
+html[data-theme] :is(.hw-native-app-shell,.app-layout) .app-card {
+  border:1px solid var(--lux-line);
+  border-radius:22px;
+  padding:clamp(18px,3vw,30px);
+  background:var(--lux-card);
+  color:var(--lux-text);
+  box-shadow:none;
+  min-width:0;
+}
+
+:is(.hw-native-app-shell,.app-layout) .card-head {
+  border-bottom:1px solid var(--lux-line);
+  padding-bottom:18px;
+  margin-bottom:14px;
+}
+
+:is(.hw-native-app-shell,.app-layout) .card-head h2 {
+  font-size:19px;
+  font-weight:550;
+  letter-spacing:-.035em;
+  color:var(--lux-text);
+}
+
+:is(.hw-native-app-shell,.app-layout) .app-columns {
+  display:grid;
+  grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);
+  gap:18px;
+}
+
+/* Refined empty states */
+
+:is(.hw-native-app-shell,.app-layout) .app-empty {
+  min-height:220px;
+  padding:36px 16px;
+  gap:6px;
+}
+
+:is(.hw-native-app-shell,.app-layout) .app-empty > span {
+  display:none;
+}
+
+:is(.hw-native-app-shell,.app-layout) .app-empty h2,
+:is(.hw-native-app-shell,.app-layout) .hw-board-empty h3 {
+  font-size:23px;
+  font-weight:550;
+  letter-spacing:-.04em;
+  color:var(--lux-text);
+}
+
+:is(.hw-native-app-shell,.app-layout) .app-empty p,
+:is(.hw-native-app-shell,.app-layout) .hw-board-empty p {
+  font-size:14px;
+  line-height:1.6;
+  color:var(--lux-muted);
+}
+
+/* Monochrome actions */
+
+html[data-theme] :is(.hw-native-app-shell,.app-layout)
+:is(.app-empty,.hw-board-empty,.hw-workspace-shortcuts)
+.button {
+  background:var(--lux-action);
+  color:var(--lux-action-text);
+  border:1px solid var(--lux-action);
+  border-radius:999px;
+  min-height:46px;
+  padding:12px 24px;
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  font:550 13px/1.4 var(--am-font);
+}
+
+/* Booking records */
+
+.hw-booking-filters {
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px;
+  width:fit-content;
+  max-width:100%;
+  padding:5px;
+  margin:12px 0 22px;
+  background:var(--lux-soft);
+  border-radius:16px;
+}
+
+html[data-theme] .hw-booking-filters button {
+  border:0;
+  border-radius:12px;
+  padding:10px 18px;
+  background:transparent;
+  color:var(--lux-muted);
+  font-weight:550;
+}
+
+html[data-theme] .hw-booking-filters button.active,
+html[data-theme] .hw-booking-filters button[aria-pressed="true"] {
+  background:var(--lux-action);
+  color:var(--lux-action-text);
+}
+
+.hw-board-empty {
+  min-height:220px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+
+/* Professional and administration shortcuts */
+
+.hw-workspace-shortcuts {
+  gap:12px;
+}
+
+html[data-theme] :is(.hw-native-app-shell,.app-layout)
+.hw-workspace-shortcuts a {
+  background:var(--lux-card);
+  border:1px solid var(--lux-line);
+  border-radius:18px;
+  padding:21px;
+  color:var(--lux-text);
+  font-size:15px;
+  font-weight:550;
+}
+
+.hw-workspace-shortcuts a span {
+  color:var(--lux-muted);
+  font-size:12px;
+  font-weight:400;
+}
+
+.hw-workspace-shortcuts a:hover {
+  transform:translateY(-2px);
+  border-color:#aaa;
+}
+
+/* Responsive layouts */
+
+@media(max-width:1050px) {
+  :is(.hw-native-app-shell,.app-layout) .stat-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+
+@media(max-width:760px) {
+  .hw-native-app-content {
+    padding:16px;
+  }
+
+  :is(.hw-native-app-shell,.app-layout) .app-columns {
+    grid-template-columns:minmax(0,1fr);
+  }
+
+  :is(.hw-native-app-shell,.app-layout) .stat-grid {
+    gap:10px;
+  }
+
+  :is(.hw-native-app-shell,.app-layout) .stat {
+    padding:16px;
+    min-height:125px;
+    border-radius:17px;
+  }
+
+  .hw-native-app-shell .hw-app-menu {
+    border-radius:24px;
+    padding:14px;
+  }
+
+  .hw-workspace-shortcuts {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+
+@media(max-width:360px) {
+  .hw-booking-filters button {
+    padding-inline:10px;
+  }
+
+  :is(.hw-native-app-shell,.app-layout) .stat-grid,
+  .hw-workspace-shortcuts {
+    grid-template-columns:minmax(0,1fr);
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .hw-app-menu,
+  .hw-workspace-shortcuts a,
+  .hw-app-bottom-nav button {
+    animation:none!important;
+    transition:none!important;
+    transform:none!important;
+  }
+}

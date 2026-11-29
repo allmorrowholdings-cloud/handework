@@ -38,6 +38,14 @@ export function AppShell({ children, role = "customer", title, note, action }: {
     window.addEventListener("handework-session", changed);
     return () => { controller.abort(); window.removeEventListener("storage", changed); window.removeEventListener("handework-session", changed); };
   }, [attempt, path, role, router]);
+  useEffect(() => {
+    if (!appMenu) return;
+    const close = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setAppMenu(null);
+    };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [appMenu]);
   if (account === "error") return <div className="hw-workspace-error" role="alert"><h2>We could not open your workspace.</h2><p>Your account remains protected. Please check your connection and try again.</p><button className="button button-orange" onClick={() => setAttempt(attempt + 1)}>Try again</button></div>;
   if (!account) return null;
   const links = account === "artisan" ? artisanLinks : account === "admin" ? [["/admin","Operations"],["/admin/verifications","KYC queue"],["/admin/disputes","Disputes"],["/admin/payments","Payments"],["/admin/media","Shop media"],["/admin/drive-submissions","Drive link review"],["/admin/risk","Risk review"],["/admin/analytics","Analytics"]] : customerLinks;
@@ -46,10 +54,10 @@ export function AppShell({ children, role = "customer", title, note, action }: {
   const trail=path===homePath?null:<nav aria-label="Breadcrumb" style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:8,padding:"12px 18px",fontSize:14}}><Link href={homePath}>← {account==="artisan"?"Workboard":"Home"}</Link><span aria-hidden="true">/</span><span aria-current="page">{title}</span></nav>;
   const appTitle=account==="artisan"?"Workboard":account==="admin"?"Operations":"Home";
   const activityLinks=account==="artisan"
-    ? [["/artisan/jobs","Jobs"],["/artisan/messages","Messages"],["/artisan/workproof","WorkProof"],["/artisan/availability","Availability"],["/artisan/portfolio","Portfolio"],["/artisan/verification","Verification"],["/artisan/training","Training"]]
+    ? [["/artisan/jobs","Jobs"],["/calendar","Appointments"],["/artisan/insights","Business insights"],["/artisan/messages","Messages"],["/artisan/workproof","WorkProof"],["/artisan/availability","Availability"],["/artisan/portfolio","Portfolio"],["/artisan/verification","Verification"],["/artisan/training","Training"]]
     : account==="admin"
-    ? [["/admin/verifications","Verifications"],["/admin/disputes","Disputes"],["/admin/payments","Payments"],["/admin/risk","Risk"],["/admin/analytics","Analytics"],["/admin/drive-submissions","Submissions"]]
-    : [["/app/overview","Overview"],["/bookings","Bookings"],["/messages","Messages"],["/notifications","Notifications"],["/referrals","Referrals"],["/disputes","Support & disputes"]];
+    ? [["/admin","Operations"],["/admin/support","Support desk"],["/admin/workproof","WorkProof review"],["/admin/professional-readiness","Professional readiness"],["/admin/verifications","Verifications"],["/admin/disputes","Disputes"],["/admin/payments","Payments"],["/admin/risk","Risk"],["/admin/analytics","Analytics"],["/admin/drive-submissions","Submissions"]]
+    : [["/app/overview","Overview"],["/calendar","Appointments"],["/bookings","Bookings"],["/messages","Messages"],["/notifications","Notifications"],["/referrals","Referrals"],["/disputes","Support & disputes"]];
   const accountLinks=account==="artisan"
     ? [["/settings","Settings"],["/artisan/earnings","Earnings"],["/app/help","Help"]]
     : account==="admin"
@@ -60,7 +68,7 @@ export function AppShell({ children, role = "customer", title, note, action }: {
   if(appWorkspace) return <div className="hw-native-app-shell">
     <header className="hw-native-app-top"><span className="hw-app-location">{path===homePath?appTitle:path==="/app/overview"?"Overview":title}</span><Link href="/settings" className="hw-native-avatar" aria-label="Account settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.2-7 8-7s8 3 8 7"/></svg></Link></header>
     <main className="hw-native-app-content">{trail}{children}</main>
-    {appMenu && <div className="hw-app-menu-overlay" onClick={()=>setAppMenu(null)}><nav className="hw-app-menu" aria-label={appMenu==="activities"?"Activities":"Account"} onClick={e=>e.stopPropagation()}><h2>{appMenu==="activities"?"Activities":"Account"}</h2>{(appMenu==="activities"?activityLinks:accountLinks).map(([href,label])=><Link key={href} href={href} onClick={()=>setAppMenu(null)}>{label}</Link>)}{appMenu==="account"&&<div className="hw-app-menu-theme"><ThemeToggle /></div>}{appMenu==="account"&&<button type="button" onClick={()=>{setAppMenu(null);void signOut();router.replace("/auth/sign-in")}}>Sign out</button>}</nav></div>}
+    {appMenu && <div className="hw-app-menu-overlay" onClick={()=>setAppMenu(null)}><nav className="hw-app-menu" aria-label={appMenu==="activities"?"Activities":"Account"} onClick={e=>e.stopPropagation()}><div className="am-menu-heading"><h2>{appMenu==="activities"?"Activities":"Account"}</h2><button type="button" className="am-menu-close" aria-label="Close menu" onClick={()=>setAppMenu(null)}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>{(appMenu==="activities"?activityLinks:accountLinks).map(([href,label])=><Link key={href} href={href} onClick={()=>setAppMenu(null)}>{label}</Link>)}{appMenu==="account"&&<div className="hw-app-menu-theme"><span>Appearance</span><ThemeToggle compact /></div>}{appMenu==="account"&&<button type="button" onClick={()=>{setAppMenu(null);void signOut();router.replace("/auth/sign-in")}}>Sign out</button>}</nav></div>}
     <nav className="hw-app-bottom-nav" aria-label="App navigation"><Link href={homePath} aria-current={activeTab==="home"?"page":undefined} onClick={()=>setAppMenu(null)}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m3 10 9-7 9 7v11H3z"/><path d="M9 21v-7h6v7"/></svg><span>Home</span></Link><button type="button" aria-expanded={appMenu==="activities"} data-active={activeTab==="activities"} onClick={()=>setAppMenu(appMenu==="activities"?null:"activities")}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Activities</span></button><button type="button" aria-expanded={appMenu==="account"} data-active={activeTab==="account"} onClick={()=>setAppMenu(appMenu==="account"?null:"account")}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.2-7 8-7s8 3 8 7"/></svg><span>Account</span></button></nav>
   </div>;
   return <div className="app-layout">
@@ -69,8 +77,8 @@ export function AppShell({ children, role = "customer", title, note, action }: {
   </div>;
 }
 
-export function EmptyState({ mark = "⌁", title, text, action }: { mark?: string; title: string; text: string; action?: React.ReactNode }) {
-  return <div className="app-empty"><span>{mark}</span><h2>{title}</h2><p>{text}</p>{action}</div>;
+export function EmptyState({ mark = "", title, text, action }: { mark?: string; title: string; text: string; action?: React.ReactNode }) {
+  return <div className="app-empty">{mark&&<span>{mark}</span>}<h2>{title}</h2><p>{text}</p>{action}</div>;
 }
 
 export function Stat({ label, value, meta }: { label: string; value: string; meta: string }) {
