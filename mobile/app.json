@@ -40,7 +40,8 @@
         {
           "photosPermission": "Choose photos for bookings, work updates and your portfolio."
         }
-      ]
+      ],
+      "expo-video"
     ],
     "experiments": {
       "typedRoutes": true

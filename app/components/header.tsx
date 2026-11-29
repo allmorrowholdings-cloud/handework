@@ -15,7 +15,7 @@ export function Header() {
   return <header className="am-shared-header">
     <Script src="/aWork/allmorrow-navigation.js" strategy="afterInteractive" />
     {createElement("allmorrow-navigation", { product: "awork", logo: "/aWork/allmorrow-symbol.png", "signed-in": String(signedIn) },
-      <div className="am-nav-fallback"><a href="https://www.allmorrow.com/"><img src="/aWork/allmorrow-symbol.png" alt="Allmorrow" width={40} height={40}/></a><Link href="/">aWork</Link><Link href="/services">Services</Link><Link href="/auth/sign-in">Sign in</Link></div>,
+      <div className="am-nav-fallback"><a href="https://www.allmorrow.com/"><img src="/aWork/allmorrow-symbol.png" alt="Allmorrow" width={40} height={40}/></a><Link href="/">aWork</Link><Link href="/#services">Services</Link><Link href="/auth/sign-in">Sign in</Link></div>,
       <div slot="actions" className="am-product-actions"><ThemeToggle compact/><InstallApp compact/></div>)}
   </header>;
 }

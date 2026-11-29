@@ -13,6 +13,8 @@ export function AppWelcomeClient() {
   const router = useRouter();
   useEffect(() => {
     let active = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const opening = new Promise<void>(resolve => { timer = setTimeout(resolve, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 5000); });
     async function continueToApp() {
       let destination = installedApp() ? "/auth/sign-in?app=1" : "/";
       if (installedApp() && accessToken()) {
@@ -26,14 +28,12 @@ export function AppWelcomeClient() {
           destination = "/auth/sign-in";
         }
       }
+      await opening;
       if (active) router.replace(destination);
     }
     void continueToApp();
-    return () => { active = false; };
+    return () => { active = false; if (timer) clearTimeout(timer); };
   }, [router]);
 
-  return <main className="hw-pwa-welcome" aria-label="aWork welcome screen">
-    <img src="/aWork/awork-logo-dark.svg" alt="aWork" width={240} height={90} />
-    <span className="hw-app-splash-brand">from Allmorrow</span>
-  </main>;
+  return <main aria-label="aWork opening" style={{minHeight:"100dvh",display:"grid",placeItems:"center",background:"#fff"}}><video src="/aWork/awork-app-opening.mp4" autoPlay muted playsInline preload="auto" aria-hidden="true" style={{width:"min(100%, 480px)",height:"auto",objectFit:"contain"}} className="awork-opening-video"/><style>{`@media(prefers-reduced-motion:reduce){.awork-opening-video{visibility:hidden}}`}</style></main>;
 }
