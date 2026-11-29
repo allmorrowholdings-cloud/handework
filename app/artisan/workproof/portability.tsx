@@ -1,0 +1,5 @@
+"use client";
+import {useState} from "react";
+import Link from "next/link";
+import {api} from "../../../lib/api";
+export function Portability({id,enabled:initial}:{id:string;enabled:boolean}){const [enabled,setEnabled]=useState(initial),[busy,setBusy]=useState(false),[notice,setNotice]=useState("");async function update(){setBusy(true);setNotice("");try{const r=await api<{enabled:boolean}>("/v1/workproof/me/portability",{method:"PATCH",body:JSON.stringify({enabled:!enabled})});setEnabled(r.enabled);}catch{setNotice("Could not update report sharing. Try again.");}finally{setBusy(false);}}return <section className="app-card"><h2>Portable report</h2><p>Choose whether a separate public report with a live verification QR code is available. This does not change information already visible on your normal professional profile.</p><button type="button" className="button button-dark" disabled={busy} onClick={update}>{enabled?"Disable portable report":"Publish portable report"}</button>{enabled&&<p><Link href={`/workproof/${id}`}>Open and share verification report</Link></p>}{notice&&<p role="alert">{notice}</p>}</section>}

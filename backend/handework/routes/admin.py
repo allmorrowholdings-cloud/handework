@@ -170,4 +170,24 @@ def risk_decision(event_id):
 @bp.get("/admin/analytics")
 @role_required(Role.ADMIN)
 def analytics():
-    since=datetime.now(timezone.utc)-timedelta(days=min(max(int(request.args.get("days",30)),1),365));metrics={"period_days":(datetime.now(timezone.utc)-since).days,"bookings":Booking.query.filter(Booking.created_at>=since).count(),"completed_bookings":Booking.query.filter(Booking.completed_at>=since,Booking.status==BookingStatus.COMPLETED).count(),"gross_payment_value":float(db.session.query(db.func.coalesce(db.func.sum(Payment.amount),0)).filter(Payment.paid_at>=since).scalar()),"currency":"GHS","open_disputes":Dispute.query.filter_by(status="open").count(),"pending_verifications":Verification.query.filter_by(status="pending").count()};metrics["items"]=[{"id":key,"title":key.replace("_"," ").title(),"status":f"{value} {metrics['currency']}" if key=="gross_payment_value" else str(value)} for key,value in metrics.items() if key not in ("currency","items")];return jsonify(metrics)
+    try:
+        days = int(request.args.get("days", 30))
+    except (TypeError, ValueError):
+        return jsonify(message="Invalid reporting period"), 422
+    if not 1 <= days <= 365:
+        return jsonify(message="Reporting period must be 1 to 365 days"), 422
+    now = datetime.now(timezone.utc)
+    since = now - timedelta(days=days)
+    paid = db.session.query(Payment.currency, db.func.sum(Payment.amount)).filter(
+        Payment.paid_at >= since, Payment.paid_at < now).group_by(Payment.currency).all()
+    metrics = {"period_days": days,
+               "bookings": Booking.query.filter(Booking.created_at >= since, Booking.created_at < now).count(),
+               "completed_bookings": Booking.query.filter(Booking.completed_at >= since, Booking.completed_at < now, Booking.status == BookingStatus.COMPLETED).count(),
+               "open_disputes": Dispute.query.filter_by(status="open").count(),
+               "pending_verifications": Verification.query.filter_by(status="pending").count(),
+               "open_support": SupportTicket.query.filter_by(status="open").count(),
+               "pending_workproof": WorkProofEvidence.query.filter_by(status="pending").count()}
+    metrics["gross_payments_by_currency"] = {currency: format(amount, ".2f") for currency, amount in paid}
+    metrics["items"] = [{"id": key, "title": key.replace("_", " ").title(), "status": str(value)} for key, value in metrics.items() if key != "gross_payments_by_currency"]
+    metrics["items"].extend({"id": "gross_" + currency, "title": "Gross recorded payments", "status": amount + " " + currency} for currency, amount in metrics["gross_payments_by_currency"].items())
+    return jsonify(metrics)

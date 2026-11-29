@@ -196,3 +196,33 @@ html[data-theme="dark"] .hw-workspace-intro h2{color:#f7f4eb!important}html[data
         z-index: 120;
     }
 }
+
+/* Final release: keyboard visibility, readable reports and reduced-motion controls. */
+:where(.paper-page,.app-content,.hw-portable-report) :is(a,button,input,select,textarea):focus-visible {
+  outline: 3px solid #e58b00;
+  outline-offset: 3px;
+}
+.hw-portable-report {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: clamp(20px, 5vw, 48px);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.hw-portable-report dl {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  gap: 8px 20px;
+  margin-block: 24px;
+}
+.hw-portable-report dd { margin: 0; font-weight: 600; }
+.hw-portable-report img { background: white; max-width: 100%; height: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .paper-page .hw-growth-card, .hw-portable-report button { transition: none !important; animation: none !important; }
+}
+@media print {
+  .hw-portable-report { color: #000 !important; background: #fff !important; max-width: none; padding: 0; }
+  .hw-portable-report a { color: #000 !important; }
+  .hw-portable-report .hw-no-print { display: none !important; }
+  .hw-portable-report li, .hw-portable-report dl { break-inside: avoid; }
+}

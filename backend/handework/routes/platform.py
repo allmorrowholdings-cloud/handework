@@ -475,3 +475,80 @@ def dispute_response(dispute_id):
     booking_email(booking, "Dispute response", f"A new response is available for {booking.reference}.", exclude=actor.id)
     db.session.commit()
     return jsonify(status="recorded"),201
+
+
+@bp.route("/account/saved", methods=["GET", "POST"])
+@role_required(Role.CUSTOMER)
+def saved_customer_items():
+    from ..models import SavedCustomerItem, User
+    from sqlalchemy.exc import IntegrityError
+    user = current_user()
+    query = SavedCustomerItem.query.filter_by(user_id=user.id)
+    def serialize(row):
+        return {"id": row.id, "kind": row.kind, "label": row.label, "address": row.address,
+                "area": row.area, "city": row.city, "artisan_id": row.artisan_id}
+    if request.method == "GET":
+        return jsonify(items=[serialize(row) for row in query.order_by(SavedCustomerItem.created_at.desc()).limit(100).all()])
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify(message="Expected an object"), 422
+    kind = data.get("kind")
+    # Serialize mutations per account to enforce the item limit.
+    db.session.query(User.id).filter(User.id == user.id).with_for_update().one()
+    if kind == "favourite":
+        profile = ArtisanProfile.query.filter_by(id=str(data.get("artisan_id") or ""), verification_status="approved").filter(ArtisanProfile.user.has(User.status == "active")).first_or_404()
+        existing = query.filter_by(artisan_id=profile.id).first()
+        if existing:
+            return jsonify(serialize(existing))
+        row = SavedCustomerItem(user_id=user.id, kind=kind, label=profile.display_name[:100], artisan_id=profile.id)
+    elif kind == "address":
+        values = {}
+        for field, size in (("label", 100), ("address", 255), ("area", 140), ("city", 100)):
+            value = data.get(field)
+            if not isinstance(value, str) or not value.strip() or len(value.strip()) > size:
+                return jsonify(message=f"Enter a valid {field} (maximum {size} characters)"), 422
+            values[field] = value.strip()
+        row = SavedCustomerItem(user_id=user.id, kind=kind, **values)
+    else:
+        return jsonify(message="Invalid saved item type"), 422
+    if query.count() >= 100:
+        return jsonify(message="Remove an existing saved item first (maximum 100)."), 409
+    db.session.add(row)
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        return jsonify(message="Could not save the item. Refresh and try again."), 409
+    return jsonify(serialize(row)), 201
+
+
+@bp.delete("/account/saved/<item_id>")
+@role_required(Role.CUSTOMER)
+def delete_saved_customer_item(item_id):
+    from ..models import SavedCustomerItem
+    row = SavedCustomerItem.query.filter_by(id=item_id, user_id=current_user().id).first_or_404()
+    db.session.delete(row)
+    db.session.commit()
+    return jsonify(deleted=True)
+
+
+@bp.get("/account/payment-records")
+@role_required(Role.CUSTOMER)
+def customer_payment_records():
+    from ..models import Payment, PaymentStatus
+    try:
+        offset = int(request.args.get("offset", 0))
+        if offset < 0 or offset > 1000000:
+            raise ValueError()
+    except (ValueError, TypeError):
+        return jsonify(message="Invalid page offset"), 422
+    rows = Payment.query.join(Booking, Booking.id == Payment.booking_id).filter(Payment.customer_id == current_user().id, Booking.customer_id == current_user().id,
+        Payment.paid_at.is_not(None), Payment.status.in_([PaymentStatus.HELD, PaymentStatus.RELEASED,
+        PaymentStatus.REFUND_PENDING, PaymentStatus.REFUNDED, PaymentStatus.SUCCESS])).order_by(Payment.paid_at.desc(), Payment.id.desc()).offset(offset).limit(51).all()
+    items = []
+    for row in rows[:50]:
+        booking = db.session.get(Booking, row.booking_id)
+        items.append({"id": row.id, "reference": row.provider_reference, "booking_reference": booking.reference,
+            "service": booking.service, "amount": str(row.amount), "currency": row.currency, "status": row.status.value,
+            "paid_at": row.paid_at.isoformat(), "refunded_at": row.refunded_at.isoformat() if row.refunded_at else None})
+    return jsonify(items=items, next_offset=offset+50 if len(rows)>50 else None)

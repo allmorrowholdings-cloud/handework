@@ -8,7 +8,7 @@ import { Logo } from "./header";
 import { ThemeToggle } from "./theme-toggle";
 import {useInstalledApp} from "./installed-app-mode";
 
-const customerLinks = [["/dashboard","Overview"],["/bookings","Bookings"],["/calendar","Appointments"],["/messages","Messages"],["/wallet","Wallet & payments"],["/notifications","Notifications"],["/referrals","Referrals"],["/disputes","Support & disputes"]];
+const customerLinks = [["/dashboard","Overview"],["/bookings","Bookings"],["/calendar","Appointments"],["/saved","Saved places & professionals"],["/messages","Messages"],["/wallet","Wallet & payments"],["/wallet/payments","Payment acknowledgements"],["/notifications","Notifications"],["/referrals","Referrals"],["/disputes","Support & disputes"]];
 const artisanLinks = [["/artisan/dashboard","Workboard"],["/artisan/workproof","WorkProof™"],["/artisan/jobs","Jobs"],["/calendar","Appointments"],["/artisan/messages","Messages"],["/artisan/availability","Availability"],["/artisan/portfolio","Portfolio"],["/artisan/earnings","Earnings"],["/artisan/verification","Verification"],["/artisan/pro","handEwork Pro"],["/shop","Artisan shop"],["/artisan/training","Training opportunities"]];
 
 export function AppShell({ children, role = "customer", title, note, action }: { children: React.ReactNode; role?: "customer" | "artisan" | "admin"; title: string; note?: string; action?: React.ReactNode }) {
@@ -54,7 +54,7 @@ export function AppShell({ children, role = "customer", title, note, action }: {
     ? [["/settings","Settings"],["/artisan/earnings","Earnings"],["/app/help","Help"]]
     : account==="admin"
     ? [["/settings","Settings"],["/app/help","Help"]]
-    : [["/settings","Settings"],["/wallet","Wallet"],["/app/help","Help"]];
+    : [["/settings","Settings"],["/saved","Saved addresses and favourites"],["/wallet","Wallet"],["/wallet/payments","Payment acknowledgements"],["/app/help","Help"]];
   const matchesPath=(href:string)=>path===href || path.startsWith(href+"/");
   const activeTab=appMenu ?? (path===homePath?"home":accountLinks.some(([href])=>matchesPath(href))?"account":"activities");
   if(appWorkspace) return <div className="hw-native-app-shell">

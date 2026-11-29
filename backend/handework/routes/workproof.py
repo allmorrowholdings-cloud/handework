@@ -55,6 +55,7 @@ def my_record():
             raise
         return jsonify({"id": row.id, "status": row.status, "message": "Submitted for independent verification"}), 201
     result = public_workproof(profile)
+    result.update(artisan_id=profile.id, portable_enabled=profile.portable_workproof_enabled)
     rows = WorkProofEvidence.query.filter_by(artisan_id=profile.id).order_by(WorkProofEvidence.created_at.desc()).all()
     result["submissions"] = [{"id": x.id, "type": x.evidence_type, "title": x.title, "status": x.status, "decision_reason": x.decision_reason, "evidence_url":private_download_url(db.session.get(FileAsset,x.file_asset_id).url,300) if x.file_asset_id and db.session.get(FileAsset,x.file_asset_id) else None, "created_at": x.created_at.isoformat()} for x in rows]
     return jsonify({"workproof": result})
@@ -63,11 +64,18 @@ def my_record():
 @bp.post("/admin/workproof/<evidence_id>/decision")
 @role_required(Role.ADMIN)
 def decide_evidence(evidence_id):
-    row = WorkProofEvidence.query.get_or_404(evidence_id); data = request.get_json(silent=True) or {}; decision = str(data.get("decision") or "")
+    row = WorkProofEvidence.query.filter_by(id=evidence_id).with_for_update().first_or_404(); data = request.get_json(silent=True) or {}; decision = str(data.get("decision") or "")
     if decision not in ("verified", "rejected", "revoked"): return jsonify({"message": "Invalid decision"}), 422
+    reason = str(data.get("reason") or "").strip()
+    if not reason or len(reason) > 500:
+        return jsonify(message="A review reason of up to 500 characters is required"), 422
+    if row.status == decision:
+        return jsonify(id=row.id, status=row.status)
+    if (row.status, decision) not in (("pending", "verified"), ("pending", "rejected"), ("verified", "revoked")):
+        return jsonify(message="Invalid review transition"), 409
     before = row.status; row.status, row.reviewer_id = decision, current_user().id
-    row.decision_reason, row.decided_at = str(data.get("reason") or "")[:500], datetime.now(timezone.utc)
-    db.session.add(AuditLog(actor_id=current_user().id, action="workproof.decision", entity_type="workproof_evidence", entity_id=row.id, before={"status": before}, after={"status": decision}))
+    row.decision_reason, row.decided_at = reason, datetime.now(timezone.utc)
+    db.session.add(AuditLog(actor_id=current_user().id, action="workproof.decision", entity_type="workproof_evidence", entity_id=row.id, before={"status": before}, after={"status": decision, "reason": reason}))
     if before != decision:
         profile = db.session.get(ArtisanProfile, row.artisan_id)
         queue_email(profile.user, "WorkProof verification updated", f"Your WorkProof submission is {decision}.")
@@ -77,5 +85,49 @@ def decide_evidence(evidence_id):
 @bp.get("/admin/workproof")
 @role_required(Role.ADMIN)
 def review_queue():
-    rows=WorkProofEvidence.query.order_by(WorkProofEvidence.created_at.desc()).limit(200).all()
-    return jsonify({"items":[{"id":row.id,"artisan_id":row.artisan_id,"title":row.title,"status":row.status,"evidence_url":private_download_url(db.session.get(FileAsset,row.file_asset_id).url,300) if row.file_asset_id and db.session.get(FileAsset,row.file_asset_id) else None,"created_at":row.created_at.isoformat()} for row in rows]})
+    status = request.args.get("status", "pending")
+    if status not in ("pending", "verified", "rejected", "revoked", "all"):
+        return jsonify(message="Invalid evidence status"), 422
+    query = WorkProofEvidence.query
+    if status != "all":
+        query = query.filter_by(status=status)
+    rows = query.order_by(WorkProofEvidence.created_at.desc()).limit(201).all()
+    items = []
+    for row in rows[:200]:
+        asset = db.session.get(FileAsset, row.file_asset_id) if row.file_asset_id else None
+        items.append({"id": row.id, "artisan_id": row.artisan_id, "title": row.title,
+                      "description": row.description, "verifier_name": row.verifier_name,
+                      "verifier_contact": row.verifier_contact, "status": row.status,
+                      "decision_reason": row.decision_reason,
+                      "evidence_url": private_download_url(asset.url, 300) if asset and not asset.deleted_at else None,
+                      "created_at": row.created_at.isoformat()})
+    return jsonify(items=items, truncated=len(rows) > 200)
+
+
+@bp.patch("/workproof/me/portability")
+@role_required(Role.ARTISAN)
+def portability_preference():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or not isinstance(data.get("enabled"), bool):
+        return jsonify(message="Choose whether to publish the portable report"), 422
+    profile = ArtisanProfile.query.filter_by(user_id=current_user().id).with_for_update().first_or_404()
+    profile.portable_workproof_enabled = data["enabled"]
+    db.session.commit()
+    return jsonify(enabled=profile.portable_workproof_enabled)
+
+
+@bp.get("/workproof/<artisan_id>/report")
+def portable_report(artisan_id):
+    import base64
+    import io
+    import qrcode
+    from qrcode.image.svg import SvgPathImage
+    profile = ArtisanProfile.query.filter_by(id=artisan_id, verification_status="approved", portable_workproof_enabled=True).filter(ArtisanProfile.user.has(User.status == "active")).first_or_404()
+    report_url = "https://handework.allmorrow.com/workproof/" + profile.id
+    buffer = io.BytesIO()
+    qrcode.make(report_url, image_factory=SvgPathImage, border=4).save(buffer)
+    result = jsonify(artisan_id=profile.id, display_name=profile.display_name, trade=profile.trade,
+        report_url=report_url, qr_data_uri="data:image/svg+xml;base64," + base64.b64encode(buffer.getvalue()).decode("ascii"),
+        generated_at=datetime.now(timezone.utc).isoformat(), workproof=public_workproof(profile))
+    result.headers["Cache-Control"] = "no-store"
+    return result

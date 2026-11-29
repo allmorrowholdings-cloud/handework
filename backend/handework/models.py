@@ -86,6 +86,7 @@ class LoginSession(UUIDMixin, db.Model):
 
 
 class ArtisanProfile(UUIDMixin, TimestampMixin, db.Model):
+    portable_workproof_enabled = db.Column(db.Boolean, nullable=False, default=False, server_default="0")
     __tablename__ = "artisan_profiles"
     user_id = db.Column(db.String(36), db.ForeignKey("users.id"), nullable=False, unique=True, index=True)
     display_name = db.Column(db.String(160), nullable=False)
@@ -699,3 +700,15 @@ class UserTotpRecoveryCode(UUIDMixin, db.Model):
         nullable=False,
         default=utcnow
     )
+
+
+class SavedCustomerItem(UUIDMixin, TimestampMixin, db.Model):
+    __tablename__ = "saved_customer_items"
+    user_id = db.Column(db.String(36), db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    kind = db.Column(db.String(16), nullable=False)
+    label = db.Column(db.String(100), nullable=False)
+    address = db.Column(db.String(255))
+    area = db.Column(db.String(140))
+    city = db.Column(db.String(100))
+    artisan_id = db.Column(db.String(36), db.ForeignKey("artisan_profiles.id", ondelete="CASCADE"))
+    __table_args__ = (db.UniqueConstraint("user_id", "artisan_id", name="uq_saved_customer_artisan"),)

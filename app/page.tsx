@@ -114,7 +114,7 @@ export default function Home() {
             </div>
           </div>
           <div className="home-workproof-illustration">
-            <img src="/workproof-kwame-illustration.png" width={1122} height={1402} loading="lazy" decoding="async" alt="Illustrative WorkProof interface concept. The person, job counts, reviews and ratings shown are examples, not real handEwork records." />
+            <img src="/workproof-kwame-illustration.webp" width={1122} height={1402} loading="lazy" decoding="async" alt="Illustrative WorkProof interface concept. The person, job counts, reviews and ratings shown are examples, not real handEwork records." />
           </div>
         </div>
       </section>

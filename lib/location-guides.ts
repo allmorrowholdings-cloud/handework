@@ -1,0 +1,6 @@
+// Editorial location guidance, not a claim of live coverage or professional availability.
+export const locationGuides=[
+ {slug:"accra",name:"Accra",intro:"For work in Accra, describe the neighbourhood, access arrangements and the type of property or business.",advice:"In busy areas, agree on a realistic arrival window, parking or loading arrangements, and access through any compound or building security.",services:["plumbing","electrical","ac-repair","cleaning"]},
+ {slug:"kumasi",name:"Kumasi",intro:"When requesting skilled work in Kumasi, identify your suburb or nearby landmark and the intended scope before requesting a quote.",advice:"For workshop-based repairs or custom work, agree on measurements, material sourcing, collection arrangements and any transport charges before committing.",services:["tailoring","roofing","computer-repair","plumbing"]},
+ {slug:"takoradi",name:"Takoradi",intro:"For jobs in Takoradi and nearby communities, specify the exact service address, site conditions and equipment involved.",advice:"Where equipment or fittings face coastal moisture or salt exposure, describe corrosion and maintenance history. Ask the professional to assess materials and suitability.",services:["roofing","electrical","ac-repair","cctv-installation"]},
+];

@@ -11,7 +11,10 @@ import { ProfessionalReadiness } from "./professional-readiness";
 
 import { SupportDesk } from "./support-desk";
 
+import { OperationsAnalytics, WorkProofReview } from "./operations-reporting";
+
 const sections = {
+  workproof: {title: "WorkProof review", empty: "", text: ""},
   support: {title: "Support desk", empty: "", text: ""},
   "professional-readiness": { title: "Professional readiness", empty: "", text: "" },
   "drive-submissions": { title: "Google Drive link review", empty: "", text: "" },
@@ -32,7 +35,7 @@ export default async function AdminSection({ params }: { params: Promise<{ secti
     <section className="app-content">
       <div className="app-card full-card">
         <div className="card-head"><h2>Current records</h2></div>
-        {section === "support" ? <SupportDesk/> : section === "professional-readiness" ? <ProfessionalReadiness/> : section === "drive-submissions" ? <DriveReview/> : section === "disputes" ? <DisputeDesk/> : section === "payments" ? <PaymentOperations/> : section === "verifications" ? <VerificationReview /> : section === "media" ? <ShopMediaManager/> : <LiveRecords endpoint={`/v1/admin/${section}`} emptyTitle={copy.empty} emptyText={copy.text} variant="admin" />}
+        {section === "analytics" ? <OperationsAnalytics/> : section === "workproof" ? <WorkProofReview/> : section === "support" ? <SupportDesk/> : section === "professional-readiness" ? <ProfessionalReadiness/> : section === "drive-submissions" ? <DriveReview/> : section === "disputes" ? <DisputeDesk/> : section === "payments" ? <PaymentOperations/> : section === "verifications" ? <VerificationReview /> : section === "media" ? <ShopMediaManager/> : <LiveRecords endpoint={`/v1/admin/${section}`} emptyTitle={copy.empty} emptyText={copy.text} variant="admin" />}
       </div>
     </section>
   </AppShell>;
