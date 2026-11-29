@@ -48,6 +48,31 @@ def booking_for_user(booking_id, user):
     return booking
 
 
+@bp.get("/bookings/business-insights")
+@role_required(Role.ARTISAN)
+def business_insights():
+    """Current outcomes of requests created in a bounded UTC date range."""
+    try:
+        start = date.fromisoformat(request.args.get("start", ""))
+        end = date.fromisoformat(request.args.get("end", ""))
+        if not 0 < (end - start).days <= 366:
+            raise ValueError
+    except ValueError:
+        return jsonify(message="Choose a date range of 1 to 366 days."), 422
+    profile = ArtisanProfile.query.filter_by(user_id=current_user().id).first_or_404()
+    filters = (Booking.artisan_id == profile.id,
+               Booking.created_at >= datetime.combine(start, time.min, tzinfo=timezone.utc),
+               Booking.created_at < datetime.combine(end, time.min, tzinfo=timezone.utc))
+    rows = db.session.query(Booking.status, db.func.count(Booking.id)).filter(*filters).group_by(Booking.status).all()
+    counts = {status.value: int(count) for status, count in rows}
+    completed_customers = db.session.query(Booking.customer_id, db.func.count(Booking.id).label("job_count")).filter(
+        *filters, Booking.status == BookingStatus.COMPLETED).group_by(Booking.customer_id).subquery()
+    unique, repeat = db.session.query(db.func.count(), db.func.coalesce(db.func.sum(
+        db.case((completed_customers.c.job_count > 1, 1), else_=0)), 0)).select_from(completed_customers).one()
+    return jsonify(start=start.isoformat(), end=end.isoformat(), total=sum(counts.values()),
+                   statuses=counts, completed_customers=int(unique), repeat_customers=int(repeat))
+
+
 @bp.get("/bookings/calendar")
 @role_required(Role.CUSTOMER, Role.ARTISAN)
 def booking_calendar():
