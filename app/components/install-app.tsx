@@ -24,7 +24,7 @@ function isInstalled() {
     ("standalone" in navigator && (navigator as Navigator & { standalone?: boolean }).standalone === true);
 }
 
-export function InstallApp({ compact = false }: { compact?: boolean }) {
+export function InstallApp({ compact = false, simple = false }: { compact?: boolean; simple?: boolean }) {
   const [promptEvent, setPromptEvent] = useState<InstallPrompt | null>(null);
   const [device, setDevice] = useState<Platform>("desktop");
   const [browser, setBrowser] = useState("Browser");
@@ -64,9 +64,9 @@ export function InstallApp({ compact = false }: { compact?: boolean }) {
 
   if (installed) return null;
   return <div className={compact ? "header-install" : "footer-install"}>
-    {!compact && <div><strong>Take aWork with you.</strong><p>Bookings, messages and WorkProof, one tap away.</p></div>}
+    {!compact && !simple && <div><strong>Take aWork with you.</strong><p>Bookings, messages and WorkProof, one tap away.</p></div>}
     <button type="button" aria-expanded={showHelp} aria-label="Install aWork or show installation instructions" onClick={() => void install()}>
-      {compact ? <span className="header-install-label">Install app</span> : "Install aWork"}
+      {compact ? <span className="header-install-label">Install app</span> : simple ? "Install app" : "Install aWork"}
     </button>
     {showHelp && <div className={compact ? "header-install-help" : "footer-install-help"} role="status">
       <button className="install-help-close" type="button" aria-label="Close installation instructions" onClick={() => setShowHelp(false)}>×</button>

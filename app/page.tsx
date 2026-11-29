@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Header } from "./components/header";
 import { Footer } from "./components/footer";
 import { HomeFinder } from "./components/home-finder";
+import { InstallApp } from "./components/install-app";
 
 import { Professionals } from "./components/professionals";
 
@@ -19,7 +20,7 @@ export default function Home() {
       <section className="hero hero-light" id="top">
         <div className="shell hero-grid hero-grid-visual">
           <div className="hero-copy">
-            <h1>Find a professional</h1>
+            <h1>What needs to be done?</h1>
             <HomeFinder />
 
           </div>
@@ -29,7 +30,7 @@ export default function Home() {
 
       <section className="home-process" id="how-it-works" aria-labelledby="home-process-title">
         <div className="am-film-editorial">
-          <div className="am-film-copy"><h2 id="home-process-title">How aWork works</h2><Link className="home-process-cta" href="/bookings/new">Describe your job</Link></div>
+          <div className="am-film-copy"><h2 id="home-process-title">How aWork works</h2><InstallApp simple /></div>
           <video src="/aWork/media/how-awork-works.mp4" poster="/aWork/media/how-awork-works-poster.webp" width={2144} height={966} controls playsInline preload="metadata" aria-label="How aWork works" />
         </div>
       </section>
@@ -41,18 +42,25 @@ export default function Home() {
 
       <Professionals />
 
-      <section className="home-workproof" aria-labelledby="home-workproof-title">
-        <div className="shell home-workproof-grid">
-          <div className="home-workproof-intro">
-            <h2 id="home-workproof-title">aWork WorkProof</h2>
-
-            <div className="home-workproof-actions">
-              <Link href="/join/artisan" className="home-process-cta">Build your reputation</Link>
-            </div>
-          </div>
-          <div className="home-workproof-illustration">
-            <img src="/aWork/media/workproof-phone.webp" width={941} height={1672} loading="lazy" decoding="async" alt="Illustrative WorkProof professional profile displayed on a phone" /><small className="am-example-label">Example profile</small>
-          </div>
+      <section className="home-workproof am-workproof-centered"
+        aria-labelledby="home-workproof-title">
+        <div className="shell am-workproof-stack">
+          <h2 id="home-workproof-title">aWork WorkProof</h2>
+          <img
+            className="am-workproof-phone"
+            src="/aWork/media/workproof-phone.webp"
+            width={941}
+            height={1672}
+            loading="lazy"
+            decoding="async"
+            alt="Illustrative WorkProof profile with fictional professional statistics"
+          />
+          <Link
+            href="/join/artisan"
+            className="home-process-cta am-workproof-button"
+          >
+            Build your reputation
+          </Link>
         </div>
       </section>
 
@@ -86,7 +94,7 @@ export default function Home() {
           </details>
         </div>
       </section>
-      <section className="final-cta"><div className="shell final-inner"><div><h2>Ready to get it done?</h2></div><Link className="button button-cream" href="/bookings/new">Book a professional</Link></div></section>
+
       <Footer />
     </main></PwaHomeGate>
   );
