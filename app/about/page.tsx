@@ -12,7 +12,7 @@ export default function About() {
       { title: "Keep learning without unnecessary barriers", text: "Explore short, practical training opportunities as your career grows. Availability, delivery format, location and cost depend on the training provider; useful options should be easier to discover." },
       { title: "Customers deserve clarity too", text: "Find professionals by their skills, review the work, discuss the scope, see the quote and keep messages, changes and approvals connected to the booking." },
       { title: "Built in Ghana, designed to grow", text: "We begin with the everyday realities of vocational work and household services in Ghana, while designing for skills and customers beyond borders." },
-      { title: "Part of ALLMORROW Holdings Ltd.", text: "aWork is an ALLMORROW product. Building everything you need next." }
+      { title: "Part of Allmorrow Holdings Ltd.", text: "aWork is an Allmorrow product. Building everything you need next." }
     ]}
   />;
 }

@@ -1,0 +1,23 @@
+/* Allmorrow product design system: neutral surfaces, shared typography and navigation. */
+:root{--am-font:Inter,"Helvetica Neue","Segoe UI",Arial,sans-serif;--am-silver:#bcbcbc;--am-black:#070707;--am-white:#fafafa}
+html,body{margin:0;max-width:100%;width:100%;font-family:var(--am-font)}
+body{overflow-x:clip}
+.am-shared-header{position:relative;display:block;width:100%;max-width:100%;z-index:1000;background:#070707;color:#fafafa}
+allmorrow-navigation{display:block;width:100%;min-width:0}
+.am-nav-fallback{width:min(89%,88rem);margin:auto;display:flex;align-items:center;gap:24px;min-height:68px;color:#fafafa}
+.am-product-mark{display:inline-flex;align-items:center;gap:10px;font:500 24px/1 var(--am-font);letter-spacing:-.045em;color:inherit;max-width:100%}
+.am-product-mark img{width:40px;height:40px;object-fit:contain;flex:none}
+.am-product-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:relative}
+.am-product-actions .header-install button{background:#fafafa!important;color:#111!important;border:1px solid #bcbcbc!important;border-radius:8px!important;min-height:44px;padding:0 16px}
+.am-product-actions .header-install-help{position:relative!important;inset:auto!important;width:min(320px,100%)!important;color:#111!important;background:#fafafa!important;box-shadow:none!important}
+.home-market{width:100%;min-width:0;max-width:100%;overflow:clip}
+html[data-theme] .home-market .hero.hero-light{width:100%;margin:0;min-width:0;overflow:hidden}
+html[data-theme] .home-market .hero-grid-visual{width:min(89%,88rem);max-width:88rem;margin-inline:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(20px,4vw,64px);padding-block:clamp(44px,7vw,100px);min-height:0;transform:none;position:relative;left:auto;right:auto}
+html[data-theme] .home-market .hero-grid-visual>*{min-width:0;max-width:100%;margin-inline:0;transform:none}
+html[data-theme] .home-market .hero.hero-light .hero-copy h1{font-family:var(--am-font);font-size:clamp(40px,5.4vw,84px);font-weight:480;line-height:1.02;letter-spacing:-.065em;text-transform:none;max-width:13ch;overflow-wrap:normal}
+html[data-theme] .home-market .home-hammer img{width:100%;max-width:540px;min-width:0;height:auto;object-fit:contain;filter:grayscale(1)}
+html[data-theme] .home-market .hero.hero-light .finder{max-width:100%;min-width:0}
+.home-market .hw-platforms-window,.home-market .home-technology-window{max-width:100%;min-width:0;overflow:hidden}
+html[data-theme] h1,html[data-theme] h2,html[data-theme] h3{font-family:var(--am-font)}
+@media(max-width:900px){html[data-theme] .home-market .hero-grid-visual{grid-template-columns:minmax(0,1fr);width:calc(100% - 40px);padding-block:42px;gap:24px}html[data-theme] .home-market .hero.hero-light .hero-copy h1{font-size:clamp(36px,8vw,62px);max-width:16ch}html[data-theme] .home-market .home-hammer img{max-width:360px}.am-nav-fallback{gap:14px;min-height:60px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

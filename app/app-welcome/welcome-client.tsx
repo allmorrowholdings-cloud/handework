@@ -34,6 +34,6 @@ export function AppWelcomeClient() {
 
   return <main className="hw-pwa-welcome" aria-label="aWork welcome screen">
     <img src="/aWork/awork-logo-dark.svg" alt="aWork" width={240} height={90} />
-    <span className="hw-app-splash-brand">from ALLMORROW</span>
+    <span className="hw-app-splash-brand">from Allmorrow</span>
   </main>;
 }

@@ -47,7 +47,7 @@ export function PaymentOperations() {
     <label>{action==="reconcile"?"Operation ID":action==="shop_refund"?"Shop order ID":action==="release"?"Booking ID":"Payment ID"}<input name="id" required/></label>
     {action==="settlement"&&<><label>Paystack settlement ID<input name="settlement_id" required/></label>{["batch_page","transaction_page"].map(k=><label key={k}>{k.replace("_"," ")}<input type="number" min="1" defaultValue="1" name={k}/></label>)}</>}
     {["refund","shop_refund"].includes(action)&&<label>Refund amount (GHS)<input required min="0.01" step="0.01" name="amount" type="number"/></label>}
-    {action==="refund"&&<label><input type="checkbox" name="merchant_funded"/>Authorize ALLMORROW to fund this refund if the artisan has already been paid.</label>}
+    {action==="refund"&&<label><input type="checkbox" name="merchant_funded"/>Authorize Allmorrow to fund this refund if the artisan has already been paid.</label>}
     {action==="reconcile"&&<label>Paystack refund ID (for uncertain submissions)<input name="refund_id"/></label>}
     {["refund","payout","shop_refund"].includes(action)&&<label>Confirm administrator password<input required name="password" type="password" autoComplete="current-password"/></label>}
     <button className="button button-orange" disabled={busy}>{busy?"Processing?":"Submit action"}</button></form>{notice&&<p role="status">{notice}</p>}</>

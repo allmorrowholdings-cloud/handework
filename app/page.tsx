@@ -16,7 +16,7 @@ export const metadata = { title: { absolute: "Find skilled professionals in Ghan
 export default function Home() {
   return (
     <PwaHomeGate><main className="home-market">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify({"@context":"https://schema.org","@type":"Organization",name:"aWork",url:"https://www.allmorrow.com/aWork/",logo:"https://www.allmorrow.com/aWork/awork-logo.svg",slogan:"Get it done with skilled hands."})}} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify({"@context":"https://schema.org","@type":"Organization",name:"aWork",url:"https://www.allmorrow.com/aWork/",logo:"https://www.allmorrow.com/logo.png",slogan:"Get it done with skilled hands."})}} />
       <Header />
       <section className="hero hero-light" id="top">
         <div className="shell hero-grid hero-grid-visual">

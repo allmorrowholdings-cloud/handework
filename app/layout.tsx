@@ -3,6 +3,7 @@ import "./globals.css";
 import "./public-design.css";
 import "./website-growth.css";
 import "./service-discovery.css";
+import "./allmorrow-system.css";
 import { ThemeInitializer } from "./components/theme-toggle";
 import { SessionActivity } from "./components/session-activity";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -27,9 +28,9 @@ export const metadata: Metadata = {
     description: "Get it done with skilled hands. Find trusted artisans near you, book work clearly and pay safely with aWork.",
   },
   icons: {
-    icon: [{ url: "/aWork/awork-icon-512.png", type: "image/png", sizes: "512x512" }],
-    shortcut: "/aWork/awork-icon-512.png",
-    apple: "/aWork/awork-icon-192.png",
+    icon: [{ url: "/aWork/allmorrow-parent-favicon.png", type: "image/png", sizes: "256x256" }],
+    shortcut: "/aWork/allmorrow-parent-favicon.png",
+    apple: "/aWork/allmorrow-parent-favicon.png",
   },
 };
 

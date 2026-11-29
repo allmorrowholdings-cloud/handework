@@ -86,7 +86,7 @@ function InteractiveMap({items,coordinates="",onPick,route}: Props) {
       const bounds = new lib.LngLatBounds();
       function add(lat:number,lon:number,title:string) {
         if (!validPoint(lat,lon)) return;
-        const marker = new lib.Marker({color: "#da6620"}).setLngLat([lon,lat]).setPopup(new lib.Popup().setText(title)).addTo(map!);
+        const marker = new lib.Marker({color: "#555555"}).setLngLat([lon,lat]).setPopup(new lib.Popup().setText(title)).addTo(map!);
         markers.push(marker);
         bounds.extend([lon,lat]);
       }
@@ -97,7 +97,7 @@ function InteractiveMap({items,coordinates="",onPick,route}: Props) {
       if (map.getSource("job-route")) map.removeSource("job-route");
       if (route) {
         map.addSource("job-route", {type:"geojson",data:{type:"Feature",properties:{},geometry:route}});
-        map.addLayer({id:"job-route",type:"line",source:"job-route",paint:{"line-width":5,"line-color":"#da6620"}});
+        map.addLayer({id:"job-route",type:"line",source:"job-route",paint:{"line-width":5,"line-color":"#555555"}});
         const lines = route.type === "LineString" ? [route.coordinates] : route.coordinates;
         lines.forEach(line => line.forEach(point => bounds.extend([point[0],point[1]])));
       }
