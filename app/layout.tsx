@@ -1,5 +1,4 @@
 import Script from "next/script";
-import "./allmorrow-footer.css";
 import type { Metadata } from "next";
 import "./globals.css";
 import "./public-design.css";
@@ -11,7 +10,7 @@ import "./workspace-luxe.css";
 import { ThemeInitializer } from "./components/theme-toggle";
 import { SessionActivity } from "./components/session-activity";
 import "maplibre-gl/dist/maplibre-gl.css";
-
+import "./allmorrow-footer.css";
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.allmorrow.com"),
   title: { default: "aWork | Get it done with skilled hands.", template: "%s | aWork" },
