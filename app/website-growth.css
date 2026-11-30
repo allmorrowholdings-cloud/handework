@@ -11,7 +11,12 @@
 .hw-professional-setup .consent input { width:20px; min-height:20px; }
 @media(max-width:800px) { .join-layout:has(.hw-professional-setup) { gap:20px; } .join-layout:has(.hw-professional-setup)>aside { grid-template-columns:repeat(5,minmax(0,1fr)); } .join-layout:has(.hw-professional-setup)>aside span { overflow-wrap:anywhere; } .hw-professional-setup { min-height:0; } }
 .hw-home-checking,.hw-home-content{display:contents}
-@media(display-mode:standalone){.hw-home-checking{display:none}}
+@media(display-mode:standalone){/* AM_BATCH_01_BROWSER_FIRST_PAINT */
+.hw-home-checking{display:contents}
+@media (display-mode: standalone) {
+  .hw-home-checking{display:none}
+}
+html[data-awork-standalone="true"] .hw-home-checking{display:none}}
 .hw-service-discovery-link{display:inline-block;margin-top:16px;font-weight:750;text-decoration:underline;text-underline-offset:4px}
 .hw-growth-intro{padding-block:clamp(40px,7vw,96px) 32px;max-width:1100px}
 .hw-growth-intro h1,.hw-contact-hero h1{font-size:clamp(36px,5.4vw,76px);line-height:1.04;letter-spacing:-.055em;margin:14px 0 20px;max-width:16ch;overflow-wrap:break-word}

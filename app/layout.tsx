@@ -38,5 +38,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" data-theme="light" suppressHydrationWarning><body><ThemeInitializer /><SessionActivity />{children}</body></html>;
+  return <html lang="en" data-theme="light" suppressHydrationWarning><body><script dangerouslySetInnerHTML={{__html:`try{if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)document.documentElement.dataset.aworkStandalone='true'}catch{}`}} /><ThemeInitializer /><SessionActivity />{children}</body></html>;
 }
