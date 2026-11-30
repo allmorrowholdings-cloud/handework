@@ -38,5 +38,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" data-theme="light" suppressHydrationWarning><body><Script src="/aWork/allmorrow-navigation-b01.js" strategy="beforeInteractive" /><script dangerouslySetInnerHTML={{__html:`try{if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)document.documentElement.dataset.aworkStandalone='true'}catch{}`}} /><ThemeInitializer /><SessionActivity />{children}</body></html>;
+  return <html lang="en" data-theme="light" suppressHydrationWarning><body><Script src="/aWork/allmorrow-navigation-b01.js" strategy="beforeInteractive" /><script dangerouslySetInnerHTML={{__html:`try{const installed=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;const el=document.documentElement;if(installed)el.dataset.aworkStandalone='true';const t=localStorage.getItem(installed?'handework_app_theme_v1':'handework_theme_v2');el.dataset.theme=t==='dark'?'dark':'light';el.style.colorScheme=el.dataset.theme}catch{}`}} /><ThemeInitializer /><SessionActivity />{children}</body></html>;
 }

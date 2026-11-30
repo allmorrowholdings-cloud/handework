@@ -1,39 +1,40 @@
 "use client";
-
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { accessToken, api, dashboardPath } from "../../lib/api";
 
-function installedApp() {
-  return window.matchMedia("(display-mode: standalone)").matches ||
-    ("standalone" in navigator && (navigator as Navigator & { standalone?: boolean }).standalone === true);
-}
-
 export function AppWelcomeClient() {
   const router = useRouter();
+  const [retry, setRetry] = useState(false);
   useEffect(() => {
     let active = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const opening = new Promise<void>(resolve => { timer = setTimeout(resolve, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 5000); });
-    async function continueToApp() {
-      let destination = installedApp() ? "/auth/sign-in?app=1" : "/";
-      if (installedApp() && accessToken()) {
-        try {
-          const result = await api<{ user: { role: string } }>("/v1/auth/me");
-          if (["customer", "artisan", "admin"].includes(result.user.role)) {
-            destination = dashboardPath(result.user.role);
-          }
-        } catch {
-          // A stale token or network error must not send someone to an unauthorized dashboard.
-          destination = "/auth/sign-in";
-        }
-      }
-      await opening;
-      if (active) router.replace(destination);
+    async function open() {
+      const installed = window.matchMedia("(display-mode: standalone)").matches ||
+        (navigator as Navigator & { standalone?: boolean }).standalone === true;
+      if (!installed) { router.replace("/"); return; }
+      if (!accessToken()) { router.replace("/auth/sign-in?app=1"); return; }
+      try {
+        const result = await Promise.race([
+          api<{ user: { role: string } }>("/v1/auth/me"),
+          new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("Connection timed out")), 6000); })
+        ]);
+        if (!active) return;
+        if (["customer", "artisan", "admin"].includes(result.user.role)) router.replace(dashboardPath(result.user.role));
+        else router.replace("/auth/sign-in?app=1");
+      } catch { if (active) setRetry(true); }
+      finally { if (timer) clearTimeout(timer); }
     }
-    void continueToApp();
+    void open();
     return () => { active = false; if (timer) clearTimeout(timer); };
   }, [router]);
-
-  return <main aria-label="aWork opening" style={{minHeight:"100dvh",display:"grid",placeItems:"center",background:"#fff"}}><video src="/aWork/awork-app-opening.mp4" autoPlay muted playsInline preload="auto" aria-hidden="true" style={{width:"min(100%, 480px)",height:"auto",objectFit:"contain"}} className="awork-opening-video"/><style>{`@media(prefers-reduced-motion:reduce){.awork-opening-video{visibility:hidden}}`}</style></main>;
+  return <main aria-label="Opening aWork" style={{minHeight:"100dvh",display:"grid",placeItems:"center",padding:24,background:"#fff",color:"#111",textAlign:"center"}}>
+    <div style={{width:"min(100%,480px)"}}>
+      <img src="/aWork/allmorrow-parent-favicon.png" alt="" width={72} height={72} style={{margin:"0 auto 16px",objectFit:"contain"}}/>
+      <h1 style={{fontSize:"2rem",margin:"0 0 8px"}}>aWork</h1>
+      <p>Get it done with skilled hands.</p>
+      {!retry ? <p role="status" style={{marginTop:20}}>Opening your workspace…</p> : <div role="status" style={{display:"grid",gap:16,marginTop:24}}><p>We could not confirm your session. Check your connection and try again.</p><button type="button" onClick={()=>window.location.reload()}>Try again</button><Link href="/auth/sign-in?app=1">Sign in</Link></div>}
+    </div>
+  </main>;
 }

@@ -18,5 +18,16 @@
       "sizes": "512x512",
       "type": "image/png"
     }
+  ],
+  "description": "Get it done with skilled hands.",
+  "shortcuts": [
+    {
+      "name": "Describe your job",
+      "url": "/aWork/bookings/new"
+    },
+    {
+      "name": "Find services",
+      "url": "/aWork/marketplace"
+    }
   ]
 }
