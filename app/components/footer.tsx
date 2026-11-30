@@ -1,3 +1,31 @@
-import Link from "next/link";
-const products = ["aWork","aBook","aGreen","aSecure","aGames","aBeauty","aCommerce","aStyle","aLearn","aRed","aAwards","aTravels","aMax","aGrow","aHealth"];
-export function Footer(){return <footer className="site-footer am-combined-footer"><div className="shell am-parent-footer"><h3>Our products</h3><nav aria-label="Allmorrow products" className="am-footer-products">{products.map(name=><a key={name} href={`https://www.allmorrow.com/${name}${name==="aWork"?"":"/"}`}>{name}</a>)}</nav><h3>Discover</h3><nav aria-label="Allmorrow links" className="am-footer-discover"><a href="https://www.allmorrow.com/products/">All products</a><a href="https://www.allmorrow.com/about/">About</a><a href="https://www.allmorrow.com/apps/">Install apps</a><a href="https://www.allmorrow.com/contact/">Contact</a></nav><div className="am-footer-brand"><a href="https://www.allmorrow.com/" aria-label="Allmorrow home"><img src="https://www.allmorrow.com/logo.png" width={40} height={40} alt="Allmorrow" loading="lazy"/></a><span>© {new Date().getFullYear()} Allmorrow Holdings Ltd.</span></div></div><div className="shell footer-grid am-product-footer"><div><h3>Customers</h3><Link href="/bookings/new">Book a professional</Link><Link href="/support">Support</Link></div><div><h3>Work</h3><Link href="/join/artisan">Join aWork</Link><Link href="/artisan/pro">aWork Pro</Link><Link href="/training">Training</Link></div><div><h3>aWork</h3><Link href="/about">About</Link><Link href="/legal/privacy">Privacy</Link><Link href="/legal/terms">Terms</Link></div></div></footer>}
+import { AllmorrowFooter } from "./allmorrow-footer";
+
+export function Footer() {
+  return (
+    <AllmorrowFooter groups={[
+      {
+        title: "Customers",
+        links: [
+          ["Book a professional", "/bookings/new"],
+          ["Support", "/support"]
+        ]
+      },
+      {
+        title: "Work",
+        links: [
+          ["Join aWork", "/join/artisan"],
+          ["aWork Pro", "/artisan/pro"],
+          ["Training", "/training"]
+        ]
+      },
+      {
+        title: "aWork",
+        links: [
+          ["About", "/about"],
+          ["Privacy", "/legal/privacy"],
+          ["Terms", "/legal/terms"]
+        ]
+      }
+    ]}/>
+  );
+}
