@@ -1,3 +1,4 @@
+import Script from "next/script";
 import "./allmorrow-footer.css";
 import type { Metadata } from "next";
 import "./globals.css";
@@ -38,5 +39,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" data-theme="light" suppressHydrationWarning><body><script dangerouslySetInnerHTML={{__html:`try{if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)document.documentElement.dataset.aworkStandalone='true'}catch{}`}} /><ThemeInitializer /><SessionActivity />{children}</body></html>;
+  return <html lang="en" data-theme="light" suppressHydrationWarning><body><Script src="/aWork/allmorrow-navigation-b01.js" strategy="beforeInteractive" /><script dangerouslySetInnerHTML={{__html:`try{if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)document.documentElement.dataset.aworkStandalone='true'}catch{}`}} /><ThemeInitializer /><SessionActivity />{children}</body></html>;
 }
