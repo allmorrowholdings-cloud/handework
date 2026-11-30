@@ -31,9 +31,9 @@ export const metadata: Metadata = {
     description: "Get it done with skilled hands. Find trusted artisans near you, book work clearly and pay safely with aWork.",
   },
   icons: {
-    icon: [{ url: "/aWork/allmorrow-parent-favicon.png", type: "image/png", sizes: "256x256" }],
-    shortcut: "/aWork/allmorrow-parent-favicon.png",
-    apple: "/aWork/allmorrow-parent-favicon.png",
+    icon: [{ url: "https://www.allmorrow.com/favicon-rounded.png", type: "image/png", sizes: "256x256" }],
+    shortcut: "https://www.allmorrow.com/favicon-rounded.png",
+    apple: "https://www.allmorrow.com/favicon-rounded.png",
   },
 };
 
